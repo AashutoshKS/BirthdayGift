@@ -12,6 +12,12 @@ export default function LandingPage({ onNext }: Props) {
   const [showTurnOnMessage, setShowTurnOnMessage] = useState(false)
   const [showBillMessage, setShowBillMessage] = useState(false)
   const [bubble, setBubble] = useState<{ text: string; x: number; y: number } | null>(null)
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setMounted(true)
+  }, [])
 
   const [particles] = useState(() => Array.from({ length: 12 }).map((_, i) => ({
     id: i,
@@ -54,6 +60,7 @@ export default function LandingPage({ onNext }: Props) {
     if (lightsOn && !isHoveringLights) {
       timer2 = setTimeout(() => {
         setShowBillMessage(true)
+        setLightsOn(false)
       }, 10000)
     } else {
       setTimeout(() => setShowBillMessage(false), 0)
@@ -90,22 +97,24 @@ export default function LandingPage({ onNext }: Props) {
       }} />
 
       {/* Animated Background Particles */}
-      <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden' }}>
-        {particles.map((p) => (
-          <div key={p.id} style={{
-            position: 'absolute',
-            left: p.left,
-            top: p.top,
-            animation: p.animation,
-            animationDelay: p.animationDelay,
-            opacity: p.opacity,
-            filter: 'blur(1px)',
-            transform: `scale(${p.scale})`
-          }}>
-            {p.icon}
-          </div>
-        ))}
-      </div>
+      {mounted && (
+        <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden' }}>
+          {particles.map((p) => (
+            <div key={p.id} style={{
+              position: 'absolute',
+              left: p.left,
+              top: p.top,
+              animation: p.animation,
+              animationDelay: p.animationDelay,
+              opacity: p.opacity,
+              filter: 'blur(1px)',
+              transform: `scale(${p.scale})`
+            }}>
+              {p.icon}
+            </div>
+          ))}
+        </div>
+      )}
 
       <style>{`
         @keyframes floatParticle {
@@ -258,11 +267,10 @@ export default function LandingPage({ onNext }: Props) {
       {/* 3D Spinning Cake centered behind text */}
       <div style={{
         position: 'absolute',
-        top: '-10%',
-        left: '50%',
-        transform: 'translateX(-50%)',
-        width: 800,
-        height: 600,
+        top: 0,
+        left: 0,
+        width: '100%',
+        height: '100%',
         zIndex: 19,
         pointerEvents: 'none',
       }}>

@@ -139,7 +139,7 @@ export default function Cake3D() {
   return (
     <div style={{ width: '100%', height: '100%', position: 'absolute', top: 0, left: 0, pointerEvents: 'none' }}>
       <Canvas shadows dpr={[1, 2]}>
-        <PerspectiveCamera makeDefault position={[0, 2, 9]} fov={45} />
+        <PerspectiveCamera makeDefault position={[0, 1.5, 12]} fov={45} />
         <ambientLight intensity={0.6} />
         <directionalLight position={[5, 8, 5]} intensity={1.5} castShadow shadow-mapSize={[1024, 1024]} />
         <directionalLight position={[-5, 5, -5]} intensity={0.5} />
