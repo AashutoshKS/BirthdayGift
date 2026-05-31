@@ -436,7 +436,7 @@ export default function LandingPage({ onNext }: Props) {
     className="floating-item"
     onClick={(e) => triggerBubble("Write your own story, Tanisha Chauhan. It's a beautiful one 📖✍️", e)}
     style={{
-      position: 'absolute', top: '30%', right: '8%', width: 'clamp(110px,12vw,170px)', zIndex: 20,
+      position: 'absolute', top: '70%', right: '12%', width: 'clamp(110px,12vw,170px)', zIndex: 20,
       cursor: 'pointer', transition: 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)'
     }}
     onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.1) translateY(-10px)'; e.currentTarget.style.filter = 'drop-shadow(0 20px 20px rgba(0,0,0,0.2))'; }}
@@ -482,25 +482,6 @@ export default function LandingPage({ onNext }: Props) {
     <path d="M10,28 Q8,90 14,95 L28,95 L28,28 Z" fill="rgba(255,255,255,.12)" />
   </svg>
 
-  {/* Gift Box (NEW) */}
-  <svg
-    className="floating-item"
-    onClick={(e) => triggerBubble("A magical gift just for you! 🎁✨", e)}
-    style={{
-      position: 'absolute', bottom: '15%', left: '42%', width: 'clamp(80px,9vw,110px)', zIndex: 21,
-      cursor: 'pointer', transition: 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)'
-    }}
-    onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.1) translateY(-10px) rotate(5deg)'; e.currentTarget.style.filter = 'drop-shadow(0 20px 20px rgba(0,0,0,0.2))'; }}
-    onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1) translateY(0) rotate(0deg)'; e.currentTarget.style.filter = 'none'; }}
-    viewBox="0 0 100 100"
-  >
-    <rect x="15" y="40" width="70" height="50" fill="#a2d2ff" rx="4" />
-    <rect x="10" y="30" width="80" height="15" fill="#bde0fe" rx="3" />
-    <rect x="42" y="30" width="16" height="60" fill="#ffafcc" />
-    <path d="M 50 30 Q 30 10 40 25 Q 50 30 50 30" fill="none" stroke="#ffafcc" strokeWidth="6" strokeLinecap="round" />
-    <path d="M 50 30 Q 70 10 60 25 Q 50 30 50 30" fill="none" stroke="#ffafcc" strokeWidth="6" strokeLinecap="round" />
-  </svg>
-
   {/* Balloon (NEW) */}
   <svg
     className="floating-item"
@@ -524,7 +505,7 @@ export default function LandingPage({ onNext }: Props) {
     className="floating-item"
     onClick={(e) => triggerBubble("Party time! Put this on! 🥳🎉", e)}
     style={{
-      position: 'absolute', bottom: '25%', right: '35%', width: 'clamp(70px,8vw,100px)', zIndex: 21,
+      position: 'absolute', bottom: '45%', left: '25%', width: 'clamp(70px,8vw,100px)', zIndex: 21,
       cursor: 'pointer', transition: 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)'
     }}
     onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.1) translateY(-10px) rotate(-10deg)'; e.currentTarget.style.filter = 'drop-shadow(0 20px 20px rgba(0,0,0,0.2))'; }}
