@@ -443,7 +443,7 @@ export default function LandingPage({ onNext }: Props) {
     }}
     onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.1) rotate(5deg) translateY(-10px)'; e.currentTarget.style.filter = 'drop-shadow(0 20px 20px rgba(0,0,0,0.2))'; }}
     onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1) rotate(0deg) translateY(0)'; e.currentTarget.style.filter = 'none'; }}
-    viewBox="0 0 90 105"
+    viewBox="0 0 115 105"
   >
     <path d="M28,18 Q24,10 28,4" fill="none" stroke="#c8a888" strokeWidth="2.5" strokeLinecap="round"
       style={{ animation: 'steam 2s 0s ease-in-out infinite', transformOrigin: '28px 11px' }} />
