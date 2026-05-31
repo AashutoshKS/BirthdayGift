@@ -12,6 +12,17 @@ export default function LandingPage({ onNext }: Props) {
   const [showBillMessage, setShowBillMessage] = useState(false)
   const [bubble, setBubble] = useState<{ text: string; x: number; y: number } | null>(null)
 
+  const [particles] = useState(() => Array.from({ length: 12 }).map((_, i) => ({
+    id: i,
+    left: `${Math.random() * 100}%`,
+    top: `${Math.random() * 100}%`,
+    animation: `floatParticle ${5 + Math.random() * 5}s ease-in-out infinite alternate`,
+    animationDelay: `${Math.random() * 5}s`,
+    opacity: 0.4 + Math.random() * 0.4,
+    scale: 0.5 + Math.random(),
+    icon: i % 2 === 0 ? '✨' : '💖'
+  })))
+
   const triggerBubble = (text: string, e: React.MouseEvent) => {
     const rect = (e.currentTarget as HTMLElement).closest('.card')?.getBoundingClientRect()
     const x = e.clientX - (rect?.left ?? 0)
@@ -61,12 +72,37 @@ export default function LandingPage({ onNext }: Props) {
         background: 'linear-gradient(180deg,#faf0e4 0%,#f7ead8 100%)',
       }} />
 
-      {/* Desk floor surface */}
+      {/* Animated Background Particles */}
+      <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden' }}>
+        {particles.map((p) => (
+          <div key={p.id} style={{
+            position: 'absolute',
+            left: p.left,
+            top: p.top,
+            animation: p.animation,
+            animationDelay: p.animationDelay,
+            opacity: p.opacity,
+            filter: 'blur(1px)',
+            transform: `scale(${p.scale})`
+          }}>
+            {p.icon}
+          </div>
+        ))}
+      </div>
+
+      <style>{`
+        @keyframes floatParticle {
+          0% { transform: translateY(0) rotate(0deg) scale(1); }
+          100% { transform: translateY(-40px) rotate(20deg) scale(1.1); }
+        }
+      `}</style>
+
+      {/* Desk surface */}
       <div style={{
-        position: 'absolute', bottom: 0, left: 0, right: 0, height: '36%',
-        background: 'repeating-linear-gradient(90deg, rgba(255,255,255,0.035) 0px, rgba(255,255,255,0.035) 10px, rgba(0,0,0,0.035) 10px, rgba(0,0,0,0.035) 20px), linear-gradient(to bottom, #d2a679 0%, #b08258 75%, #8c603a 100%)',
-        boxShadow: 'inset 0 15px 30px rgba(0,0,0,0.12)',
-        borderTop: '5px solid #e8c4a0',
+        position: 'absolute', bottom: 0, left: 0, right: 0, height: '35vh',
+        background: 'linear-gradient(180deg, #e6b88a 0%, #c89562 100%)',
+        boxShadow: 'inset 0 20px 40px rgba(0,0,0,0.1), 0 -4px 12px rgba(0,0,0,0.15)',
+        borderTop: '12px solid #b57a4c',
         zIndex: 18,
       }}>
         {/* Soft shadow cast on the table top by the background wall */}
@@ -250,10 +286,18 @@ export default function LandingPage({ onNext }: Props) {
         zIndex: 10,
         textAlign: 'center',
       }}>
-        <h1 style={{ fontFamily: 'Caveat, cursive', fontSize: 'clamp(64px,8vw,96px)', fontWeight: 700, color: '#1e1610', lineHeight: 1.1, marginBottom: 16 }}>
+        <h1 style={{
+          fontFamily: 'Caveat, cursive', fontSize: 'clamp(64px,8vw,96px)', fontWeight: 800,
+          color: '#2a1a22', lineHeight: 1.1, marginBottom: 16,
+          textShadow: '0 4px 20px rgba(255,255,255,0.9), 0 0 40px rgba(255,255,255,1)'
+        }}>
           Happy Birthday Madam Tanisha!
         </h1>
-        <p style={{ fontFamily: 'DM Sans, sans-serif', fontSize: 18, color: '#5a4a38', lineHeight: 1.6, marginBottom: 32 }}>
+        <p style={{
+          fontFamily: 'DM Sans, sans-serif', fontSize: 19, fontWeight: 600,
+          color: '#4a3a28', lineHeight: 1.6, marginBottom: 32,
+          textShadow: '0 2px 10px rgba(255,255,255,0.9), 0 0 15px rgba(255,255,255,1)'
+        }}>
           A little corner of the internet<br />made especially for you.
         </p>
         <button className="btn-primary" onClick={onNext} style={{ fontSize: 17, padding: '16px 44px' }}>
@@ -267,11 +311,12 @@ export default function LandingPage({ onNext }: Props) {
   <svg
     onClick={(e) => triggerBubble("wo camera camera kya jisme ham dono ki pics na capture ho.. hahaha! 📸", e)}
     style={{
-      position: 'absolute', bottom: '4%', left: '3%', width: 'clamp(100px,11vw,160px)', zIndex: 20,
-      cursor: 'pointer', transition: 'all 0.2s ease-in-out'
+      position: 'absolute', bottom: '8%', left: '3%', width: 'clamp(100px,11vw,160px)', zIndex: 20,
+      cursor: 'pointer', transition: 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+      transform: 'perspective(800px) rotateX(45deg)', transformOrigin: 'bottom center'
     }}
-    onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.05) translateY(-5px)'; e.currentTarget.style.filter = 'drop-shadow(0 8px 16px rgba(0,0,0,0.15))'; }}
-    onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1) translateY(0)'; e.currentTarget.style.filter = 'none'; }}
+    onMouseEnter={(e) => { e.currentTarget.style.transform = 'perspective(800px) rotateX(25deg) scale(1.1) translateY(-10px)'; e.currentTarget.style.filter = 'drop-shadow(0 15px 20px rgba(0,0,0,0.3))'; }}
+    onMouseLeave={(e) => { e.currentTarget.style.transform = 'perspective(800px) rotateX(45deg) scale(1) translateY(0)'; e.currentTarget.style.filter = 'drop-shadow(0 5px 10px rgba(0,0,0,0.2))'; }}
     viewBox="0 0 130 115"
   >
     <defs>
@@ -302,11 +347,12 @@ export default function LandingPage({ onNext }: Props) {
   <svg
     onClick={(e) => triggerBubble("sooocha ki tumko flowers pasand honge too y elo virtual phoolll... mhm! 🌸", e)}
     style={{
-      position: 'absolute', bottom: '4%', left: 'clamp(160px,16%,240px)', width: 'clamp(85px,9vw,120px)', zIndex: 20,
-      cursor: 'pointer', transition: 'all 0.2s ease-in-out'
+      position: 'absolute', bottom: '12%', left: 'clamp(160px,16%,240px)', width: 'clamp(85px,9vw,120px)', zIndex: 20,
+      cursor: 'pointer', transition: 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+      transform: 'perspective(800px) rotateX(45deg)', transformOrigin: 'bottom center'
     }}
-    onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.05) translateY(-5px)'; e.currentTarget.style.filter = 'drop-shadow(0 8px 16px rgba(0,0,0,0.15))'; }}
-    onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1) translateY(0)'; e.currentTarget.style.filter = 'none'; }}
+    onMouseEnter={(e) => { e.currentTarget.style.transform = 'perspective(800px) rotateX(25deg) scale(1.1) translateY(-10px)'; e.currentTarget.style.filter = 'drop-shadow(0 15px 20px rgba(0,0,0,0.3))'; }}
+    onMouseLeave={(e) => { e.currentTarget.style.transform = 'perspective(800px) rotateX(45deg) scale(1) translateY(0)'; e.currentTarget.style.filter = 'drop-shadow(0 5px 10px rgba(0,0,0,0.2))'; }}
     viewBox="0 0 80 110"
   >
     {/* Pot */}
@@ -348,34 +394,16 @@ export default function LandingPage({ onNext }: Props) {
     <circle cx="58" cy="38" r="3" fill="#ffeb3b" />
   </svg>
 
-  {/* Candle */}
-  <svg
-    style={{
-      position: 'absolute', bottom: 'calc(36% - 2px)', left: 'clamp(260px,26%,360px)', zIndex: 20,
-      width: 48, height: 110, transition: 'all 0.2s ease-in-out',
-      filter: 'drop-shadow(0 0 14px rgba(249, 192, 48, 0.65))'
-    }}
-    viewBox="0 0 22 55"
-  >
-    <g style={{ animation: 'flicker 1.4s ease-in-out infinite alternate', transformOrigin: '11px 12px' }}>
-      <path d="M11,2 Q16,8 14,14 Q12,18 11,16 Q10,18 8,14 Q6,8 11,2Z" fill="#f9c030" />
-      <path d="M11,5 Q14,10 12.5,14 Q11.5,16 11,15 Q10.5,16 9.5,14 Q8,10 11,5Z" fill="#fff0a0" opacity=".7" />
-    </g>
-    <line x1="11" y1="16" x2="11" y2="22" stroke="#5a3010" strokeWidth="1.5" strokeLinecap="round" />
-    <rect x="3" y="22" width="16" height="30" rx="3" fill="#ffb7d5" stroke="#f4879a" strokeWidth="1" />
-    <rect x="3" y="22" width="16" height="6" rx="3" fill="#f4879a" />
-    <path d="M8,26 Q6,32 7,38" fill="none" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" />
-  </svg>
-
   {/* Polaroid photos */}
   <svg
     onClick={(e) => triggerBubble("hard luck yaa! wish we cud have clicked pics n.. 🥺📸", e)}
     style={{
-      position: 'absolute', bottom: '4%', left: 'clamp(280px,29%,420px)', zIndex: 19,
-      width: 'clamp(120px,14vw,200px)', cursor: 'pointer', transition: 'all 0.2s ease-in-out'
+      position: 'absolute', bottom: '6%', left: 'clamp(280px,29%,420px)', zIndex: 19,
+      width: 'clamp(120px,14vw,200px)', cursor: 'pointer', transition: 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+      transform: 'perspective(800px) rotateX(45deg)', transformOrigin: 'bottom center'
     }}
-    onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.05) rotate(-2deg)'; e.currentTarget.style.filter = 'drop-shadow(0 8px 16px rgba(0,0,0,0.15))'; }}
-    onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1) rotate(0deg)'; e.currentTarget.style.filter = 'none'; }}
+    onMouseEnter={(e) => { e.currentTarget.style.transform = 'perspective(800px) rotateX(25deg) scale(1.1) translateY(-10px)'; e.currentTarget.style.filter = 'drop-shadow(0 15px 20px rgba(0,0,0,0.3))'; }}
+    onMouseLeave={(e) => { e.currentTarget.style.transform = 'perspective(800px) rotateX(45deg) scale(1) translateY(0)'; e.currentTarget.style.filter = 'drop-shadow(0 5px 10px rgba(0,0,0,0.2))'; }}
     viewBox="0 0 150 90"
   >
     <defs>
@@ -403,11 +431,12 @@ export default function LandingPage({ onNext }: Props) {
   <svg
     onClick={(e) => triggerBubble("Write your own story, Tanisha Chauhan. It's a beautiful one 📖✍️", e)}
     style={{
-      position: 'absolute', bottom: '4%', right: 'clamp(180px,18%,260px)', width: 'clamp(130px,14vw,200px)', zIndex: 20,
-      cursor: 'pointer', transition: 'all 0.2s ease-in-out'
+      position: 'absolute', bottom: '7%', right: 'clamp(180px,18%,260px)', width: 'clamp(130px,14vw,200px)', zIndex: 20,
+      cursor: 'pointer', transition: 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+      transform: 'perspective(800px) rotateX(45deg)', transformOrigin: 'bottom center'
     }}
-    onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.05) translateY(-5px)'; e.currentTarget.style.filter = 'drop-shadow(0 8px 16px rgba(0,0,0,0.15))'; }}
-    onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1) translateY(0)'; e.currentTarget.style.filter = 'none'; }}
+    onMouseEnter={(e) => { e.currentTarget.style.transform = 'perspective(800px) rotateX(25deg) scale(1.1) translateY(-10px)'; e.currentTarget.style.filter = 'drop-shadow(0 15px 20px rgba(0,0,0,0.3))'; }}
+    onMouseLeave={(e) => { e.currentTarget.style.transform = 'perspective(800px) rotateX(45deg) scale(1) translateY(0)'; e.currentTarget.style.filter = 'drop-shadow(0 5px 10px rgba(0,0,0,0.2))'; }}
     viewBox="0 0 160 95"
   >
     <rect x="0" y="5" width="148" height="88" rx="4" fill="#f0e4d0" />
@@ -425,11 +454,12 @@ export default function LandingPage({ onNext }: Props) {
   <svg
     onClick={(e) => triggerBubble("Warm tea, warm hugs. Happy Birthday! ☕", e)}
     style={{
-      position: 'absolute', bottom: '4%', right: '3%', width: 'clamp(80px,9vw,120px)', zIndex: 20,
-      cursor: 'pointer', transition: 'all 0.2s ease-in-out'
+      position: 'absolute', bottom: '6%', right: '3%', width: 'clamp(80px,9vw,120px)', zIndex: 20,
+      cursor: 'pointer', transition: 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+      transform: 'perspective(800px) rotateX(45deg)', transformOrigin: 'bottom center'
     }}
-    onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.05) rotate(5deg)'; e.currentTarget.style.filter = 'drop-shadow(0 8px 16px rgba(0,0,0,0.15))'; }}
-    onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1) rotate(0deg)'; e.currentTarget.style.filter = 'none'; }}
+    onMouseEnter={(e) => { e.currentTarget.style.transform = 'perspective(800px) rotateX(25deg) scale(1.1) translateY(-10px)'; e.currentTarget.style.filter = 'drop-shadow(0 15px 20px rgba(0,0,0,0.3))'; }}
+    onMouseLeave={(e) => { e.currentTarget.style.transform = 'perspective(800px) rotateX(45deg) scale(1) translateY(0)'; e.currentTarget.style.filter = 'drop-shadow(0 5px 10px rgba(0,0,0,0.2))'; }}
     viewBox="0 0 90 105"
   >
     <path d="M28,18 Q24,10 28,4" fill="none" stroke="#c8a888" strokeWidth="2.5" strokeLinecap="round"
