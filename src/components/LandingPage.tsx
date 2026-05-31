@@ -431,29 +431,6 @@ export default function LandingPage({ onNext }: Props) {
     </g>
   </svg>
 
-  {/* Notebook */}
-  <svg
-    className="floating-item"
-    onClick={(e) => triggerBubble("Write your own story, Tanisha Chauhan. It's a beautiful one 📖✍️", e)}
-    style={{
-      position: 'absolute', top: '70%', right: '12%', width: 'clamp(110px,12vw,170px)', zIndex: 20,
-      cursor: 'pointer', transition: 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)'
-    }}
-    onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.1) translateY(-10px)'; e.currentTarget.style.filter = 'drop-shadow(0 20px 20px rgba(0,0,0,0.2))'; }}
-    onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1) translateY(0)'; e.currentTarget.style.filter = 'none'; }}
-    viewBox="0 0 160 95"
-  >
-    <rect x="0" y="5" width="148" height="88" rx="4" fill="#f0e4d0" />
-    <rect x="0" y="5" width="16" height="88" rx="4" fill="#c8a870" />
-    <rect x="148" y="8" width="6" height="82" rx="2" fill="#e8dcc8" />
-    {[28, 40, 52, 64, 76].map(y => <line key={y} x1="24" y1={y} x2="140" y2={y} stroke="#d0c0a8" strokeWidth="1" />)}
-    <g transform="rotate(15,155,80)">
-      <rect x="148" y="20" width="7" height="65" rx="3" fill="#c8982a" />
-      <polygon points="148,85 155,85 152,96" fill="#888" />
-      <rect x="148" y="20" width="7" height="8" rx="3" fill="#e0b840" />
-    </g>
-  </svg>
-
   {/* Mug */}
   <svg
     className="floating-item"
