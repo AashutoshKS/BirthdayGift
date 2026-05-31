@@ -22,9 +22,9 @@ export default function GiftRoomPage({ onNext, onPrev }: Props) {
   }
 
   return (
-    <div className="card" style={{ 
-      backgroundImage: 'url(/cozy_room_bg.png)', 
-      backgroundSize: 'cover', 
+    <div className="card" style={{
+      backgroundImage: 'url(/cozy_room_bg.png)',
+      backgroundSize: 'cover',
       backgroundPosition: 'center',
       position: 'relative',
       overflow: 'hidden',
@@ -69,9 +69,9 @@ export default function GiftRoomPage({ onNext, onPrev }: Props) {
           animation: 'pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
         }}>
           {/* Tape */}
-          <div style={{ 
-            position: 'absolute', top: -16, left: '50%', transform: 'translateX(-50%) rotate(3deg)', 
-            width: 140, height: 38, background: 'rgba(184, 134, 238, 0.85)', 
+          <div style={{
+            position: 'absolute', top: -16, left: '50%', transform: 'translateX(-50%) rotate(3deg)',
+            width: 140, height: 38, background: 'rgba(184, 134, 238, 0.85)',
             boxShadow: '2px 4px 8px rgba(0,0,0,0.1)', borderRadius: 2
           }} />
           <div style={{ fontSize: 54, marginBottom: 16 }}>{gifts[active].emoji}</div>
