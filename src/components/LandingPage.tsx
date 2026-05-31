@@ -269,7 +269,7 @@ export default function LandingPage({ onNext }: Props) {
         transform: 'translateX(-50%)',
         width: 800,
         height: 600,
-        zIndex: 5,
+        zIndex: 19,
         pointerEvents: 'none',
       }}>
         <Cake3D />
@@ -312,11 +312,10 @@ export default function LandingPage({ onNext }: Props) {
     onClick={(e) => triggerBubble("wo camera camera kya jisme ham dono ki pics na capture ho.. hahaha! 📸", e)}
     style={{
       position: 'absolute', bottom: '8%', left: '3%', width: 'clamp(100px,11vw,160px)', zIndex: 20,
-      cursor: 'pointer', transition: 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
-      transform: 'perspective(800px) rotateX(45deg)', transformOrigin: 'bottom center'
+      cursor: 'pointer', transition: 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)'
     }}
-    onMouseEnter={(e) => { e.currentTarget.style.transform = 'perspective(800px) rotateX(25deg) scale(1.1) translateY(-10px)'; e.currentTarget.style.filter = 'drop-shadow(0 15px 20px rgba(0,0,0,0.3))'; }}
-    onMouseLeave={(e) => { e.currentTarget.style.transform = 'perspective(800px) rotateX(45deg) scale(1) translateY(0)'; e.currentTarget.style.filter = 'drop-shadow(0 5px 10px rgba(0,0,0,0.2))'; }}
+    onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.08) translateY(-8px)'; e.currentTarget.style.filter = 'drop-shadow(0 15px 15px rgba(0,0,0,0.25))'; }}
+    onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1) translateY(0)'; e.currentTarget.style.filter = 'drop-shadow(0 5px 8px rgba(0,0,0,0.15))'; }}
     viewBox="0 0 130 115"
   >
     <defs>
@@ -348,11 +347,10 @@ export default function LandingPage({ onNext }: Props) {
     onClick={(e) => triggerBubble("sooocha ki tumko flowers pasand honge too y elo virtual phoolll... mhm! 🌸", e)}
     style={{
       position: 'absolute', bottom: '12%', left: 'clamp(160px,16%,240px)', width: 'clamp(85px,9vw,120px)', zIndex: 20,
-      cursor: 'pointer', transition: 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
-      transform: 'perspective(800px) rotateX(45deg)', transformOrigin: 'bottom center'
+      cursor: 'pointer', transition: 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)'
     }}
-    onMouseEnter={(e) => { e.currentTarget.style.transform = 'perspective(800px) rotateX(25deg) scale(1.1) translateY(-10px)'; e.currentTarget.style.filter = 'drop-shadow(0 15px 20px rgba(0,0,0,0.3))'; }}
-    onMouseLeave={(e) => { e.currentTarget.style.transform = 'perspective(800px) rotateX(45deg) scale(1) translateY(0)'; e.currentTarget.style.filter = 'drop-shadow(0 5px 10px rgba(0,0,0,0.2))'; }}
+    onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.08) translateY(-8px)'; e.currentTarget.style.filter = 'drop-shadow(0 15px 15px rgba(0,0,0,0.25))'; }}
+    onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1) translateY(0)'; e.currentTarget.style.filter = 'drop-shadow(0 5px 8px rgba(0,0,0,0.15))'; }}
     viewBox="0 0 80 110"
   >
     {/* Pot */}
@@ -399,11 +397,10 @@ export default function LandingPage({ onNext }: Props) {
     onClick={(e) => triggerBubble("hard luck yaa! wish we cud have clicked pics n.. 🥺📸", e)}
     style={{
       position: 'absolute', bottom: '6%', left: 'clamp(280px,29%,420px)', zIndex: 19,
-      width: 'clamp(120px,14vw,200px)', cursor: 'pointer', transition: 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
-      transform: 'perspective(800px) rotateX(45deg)', transformOrigin: 'bottom center'
+      width: 'clamp(120px,14vw,200px)', cursor: 'pointer', transition: 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)'
     }}
-    onMouseEnter={(e) => { e.currentTarget.style.transform = 'perspective(800px) rotateX(25deg) scale(1.1) translateY(-10px)'; e.currentTarget.style.filter = 'drop-shadow(0 15px 20px rgba(0,0,0,0.3))'; }}
-    onMouseLeave={(e) => { e.currentTarget.style.transform = 'perspective(800px) rotateX(45deg) scale(1) translateY(0)'; e.currentTarget.style.filter = 'drop-shadow(0 5px 10px rgba(0,0,0,0.2))'; }}
+    onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.08) rotate(-2deg) translateY(-8px)'; e.currentTarget.style.filter = 'drop-shadow(0 15px 15px rgba(0,0,0,0.25))'; }}
+    onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1) rotate(0deg) translateY(0)'; e.currentTarget.style.filter = 'drop-shadow(0 5px 8px rgba(0,0,0,0.15))'; }}
     viewBox="0 0 150 90"
   >
     <defs>
@@ -432,11 +429,10 @@ export default function LandingPage({ onNext }: Props) {
     onClick={(e) => triggerBubble("Write your own story, Tanisha Chauhan. It's a beautiful one 📖✍️", e)}
     style={{
       position: 'absolute', bottom: '7%', right: 'clamp(180px,18%,260px)', width: 'clamp(130px,14vw,200px)', zIndex: 20,
-      cursor: 'pointer', transition: 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
-      transform: 'perspective(800px) rotateX(45deg)', transformOrigin: 'bottom center'
+      cursor: 'pointer', transition: 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)'
     }}
-    onMouseEnter={(e) => { e.currentTarget.style.transform = 'perspective(800px) rotateX(25deg) scale(1.1) translateY(-10px)'; e.currentTarget.style.filter = 'drop-shadow(0 15px 20px rgba(0,0,0,0.3))'; }}
-    onMouseLeave={(e) => { e.currentTarget.style.transform = 'perspective(800px) rotateX(45deg) scale(1) translateY(0)'; e.currentTarget.style.filter = 'drop-shadow(0 5px 10px rgba(0,0,0,0.2))'; }}
+    onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.08) translateY(-8px)'; e.currentTarget.style.filter = 'drop-shadow(0 15px 15px rgba(0,0,0,0.25))'; }}
+    onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1) translateY(0)'; e.currentTarget.style.filter = 'drop-shadow(0 5px 8px rgba(0,0,0,0.15))'; }}
     viewBox="0 0 160 95"
   >
     <rect x="0" y="5" width="148" height="88" rx="4" fill="#f0e4d0" />
@@ -455,11 +451,10 @@ export default function LandingPage({ onNext }: Props) {
     onClick={(e) => triggerBubble("Warm tea, warm hugs. Happy Birthday! ☕", e)}
     style={{
       position: 'absolute', bottom: '6%', right: '3%', width: 'clamp(80px,9vw,120px)', zIndex: 20,
-      cursor: 'pointer', transition: 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
-      transform: 'perspective(800px) rotateX(45deg)', transformOrigin: 'bottom center'
+      cursor: 'pointer', transition: 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)'
     }}
-    onMouseEnter={(e) => { e.currentTarget.style.transform = 'perspective(800px) rotateX(25deg) scale(1.1) translateY(-10px)'; e.currentTarget.style.filter = 'drop-shadow(0 15px 20px rgba(0,0,0,0.3))'; }}
-    onMouseLeave={(e) => { e.currentTarget.style.transform = 'perspective(800px) rotateX(45deg) scale(1) translateY(0)'; e.currentTarget.style.filter = 'drop-shadow(0 5px 10px rgba(0,0,0,0.2))'; }}
+    onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.08) rotate(5deg) translateY(-8px)'; e.currentTarget.style.filter = 'drop-shadow(0 15px 15px rgba(0,0,0,0.25))'; }}
+    onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1) rotate(0deg) translateY(0)'; e.currentTarget.style.filter = 'drop-shadow(0 5px 8px rgba(0,0,0,0.15))'; }}
     viewBox="0 0 90 105"
   >
     <path d="M28,18 Q24,10 28,4" fill="none" stroke="#c8a888" strokeWidth="2.5" strokeLinecap="round"
