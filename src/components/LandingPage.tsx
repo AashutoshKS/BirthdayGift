@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import Cake3D from './Cake3D'
 
 interface Props { onNext: () => void }
 
@@ -227,180 +228,15 @@ export default function LandingPage({ onNext }: Props) {
       {/* 3D Spinning Cake centered behind text */}
       <div style={{
         position: 'absolute',
-        top: '-2%',
+        top: '-10%',
         left: '50%',
         transform: 'translateX(-50%)',
-        width: 360,
-        height: 360,
+        width: 800,
+        height: 600,
         zIndex: 5,
-        perspective: '1100px',
         pointerEvents: 'none',
-        animation: 'cakeFloat 5s ease-in-out infinite',
       }}>
-        {/* Ground shadow */}
-        <div style={{
-          position: 'absolute',
-          bottom: -14,
-          left: '50%',
-          width: '65%',
-          height: 28,
-          background: 'radial-gradient(ellipse, rgba(120,60,20,0.32) 0%, transparent 75%)',
-          animation: 'cakeShadowPulse 5s ease-in-out infinite',
-          borderRadius: '50%',
-        }} />
-
-        {/* Spinning cake wrapper */}
-        <div style={{
-          width: '100%',
-          height: '100%',
-          animation: 'cakeSpin 8s linear infinite',
-          transformStyle: 'preserve-3d',
-        }}>
-          <svg viewBox="0 0 180 210" style={{ width: '100%', height: '100%', overflow: 'visible' }}>
-            <defs>
-              {/* Cake body gradients */}
-              <linearGradient id="tierBot" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%"  stopColor="#ff5577" />
-                <stop offset="35%" stopColor="#ff8da1" />
-                <stop offset="65%" stopColor="#ff8da1" />
-                <stop offset="100%" stopColor="#c04060" />
-              </linearGradient>
-              <linearGradient id="tierMid" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%"  stopColor="#e0405e" />
-                <stop offset="35%" stopColor="#ff6a86" />
-                <stop offset="65%" stopColor="#ff6a86" />
-                <stop offset="100%" stopColor="#b03050" />
-              </linearGradient>
-              <linearGradient id="tierTop" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%"  stopColor="#d03050" />
-                <stop offset="35%" stopColor="#ff5e7e" />
-                <stop offset="65%" stopColor="#ff5e7e" />
-                <stop offset="100%" stopColor="#a02040" />
-              </linearGradient>
-
-              {/* Frosting/top ellipse */}
-              <radialGradient id="frostBot" cx="50%" cy="40%" r="55%">
-                <stop offset="0%"  stopColor="#ffd0da" />
-                <stop offset="100%" stopColor="#ffa8bc" />
-              </radialGradient>
-              <radialGradient id="frostMid" cx="50%" cy="40%" r="55%">
-                <stop offset="0%"  stopColor="#ffbece" />
-                <stop offset="100%" stopColor="#ff8da1" />
-              </radialGradient>
-              <radialGradient id="frostTop" cx="50%" cy="40%" r="55%">
-                <stop offset="0%"  stopColor="#ffadc0" />
-                <stop offset="100%" stopColor="#ff7090" />
-              </radialGradient>
-
-              {/* Plate */}
-              <linearGradient id="plate" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%"  stopColor="#fff8f0" />
-                <stop offset="100%" stopColor="#f0d8c0" />
-              </linearGradient>
-              <linearGradient id="plateRim" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%"  stopColor="#e8ccb0" />
-                <stop offset="100%" stopColor="#c8a888" />
-              </linearGradient>
-
-              {/* Candle */}
-              <linearGradient id="candleGrad" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%"  stopColor="#ffcce0" />
-                <stop offset="40%" stopColor="#fff" />
-                <stop offset="100%" stopColor="#ffaac8" />
-              </linearGradient>
-
-              {/* Flame glow */}
-              <radialGradient id="flameGlow" cx="50%" cy="80%" r="60%">
-                <stop offset="0%"  stopColor="rgba(255,200,50,0.8)" />
-                <stop offset="100%" stopColor="rgba(255,100,0,0)" />
-              </radialGradient>
-
-              {/* Highlight */}
-              <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%"  stopColor="rgba(255,255,255,0.5)" />
-                <stop offset="100%" stopColor="rgba(255,255,255,0)" />
-              </linearGradient>
-            </defs>
-
-            {/* ── PLATE ── */}
-            <ellipse cx="90" cy="188" rx="68" ry="13" fill="url(#plateRim)" />
-            <ellipse cx="90" cy="185" rx="64" ry="11" fill="url(#plate)" />
-            <ellipse cx="90" cy="183" rx="56" ry="8"  fill="rgba(255,255,255,0.6)" />
-
-            {/* ── BOTTOM TIER ── */}
-            {/* Side */}
-            <path d="M 28 148 L 28 178 Q 90 190 152 178 L 152 148 Z" fill="url(#tierBot)" />
-            {/* Wavy icing drip */}
-            <path d="M 28 152 Q 38 160 48 152 Q 58 162 68 152 Q 78 160 90 152 Q 102 160 112 152 Q 122 162 132 152 Q 142 160 152 152" fill="none" stroke="rgba(255,255,255,0.75)" strokeWidth="3.5" strokeLinecap="round" />
-            {/* Top face */}
-            <ellipse cx="90" cy="148" rx="62" ry="16" fill="url(#frostBot)" />
-            {/* Highlight arc */}
-            <ellipse cx="90" cy="144" rx="45" ry="8"  fill="url(#shine)" />
-            {/* Edge rim */}
-            <ellipse cx="90" cy="148" rx="62" ry="16" fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth="1.5" />
-
-            {/* ── MID TIER ── */}
-            <path d="M 46 104 L 46 140 Q 90 152 134 140 L 134 104 Z" fill="url(#tierMid)" />
-            <path d="M 46 108 Q 56 116 66 108 Q 76 118 88 108 Q 100 118 112 108 Q 122 116 134 108" fill="none" stroke="rgba(255,255,255,0.7)" strokeWidth="3" strokeLinecap="round" />
-            {/* Pink sprinkles */}
-            {[
-              [60,122,15],[80,130,45],[104,126,20],[120,118,-10],
-              [72,115,35],[96,135,-25],[115,130,10]
-            ].map(([sx,sy,rot], i) => (
-              <rect key={i} x={sx} y={sy} width="8" height="3" rx="1.5"
-                fill={['#fff','#ffd0e8','#ffeb99','#c8aee8','#a0d8ef'][i%5]}
-                transform={`rotate(${rot},${sx+4},${sy+1.5})`} opacity="0.9" />
-            ))}
-            <ellipse cx="90" cy="104" rx="44" ry="12" fill="url(#frostMid)" />
-            <ellipse cx="90" cy="100" rx="32" ry="7"  fill="url(#shine)" />
-            <ellipse cx="90" cy="104" rx="44" ry="12" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="1.5" />
-
-            {/* ── TOP TIER ── */}
-            <path d="M 60 68 L 60 96 Q 90 108 120 96 L 120 68 Z" fill="url(#tierTop)" />
-            <path d="M 60 72 Q 69 80 78 72 Q 87 82 96 72 Q 105 80 120 72" fill="none" stroke="rgba(255,255,255,0.65)" strokeWidth="2.5" strokeLinecap="round" />
-            {[
-              [68,82,30],[85,90,55],[102,84,-15],[76,76,-30]
-            ].map(([sx,sy], i) => (
-              <circle key={i} cx={sx} cy={sy} r="3"
-                fill={['#ffd966','#ff8da1','#c8aee8','#fff'][i%4]} opacity="0.85" />
-            ))}
-            <ellipse cx="90" cy="68" rx="30" ry="9" fill="url(#frostTop)" />
-            <ellipse cx="90" cy="64" rx="20" ry="5" fill="url(#shine)" />
-
-            {/* ── CANDLE ── */}
-            <rect x="83" y="30" width="14" height="36" rx="3" fill="url(#candleGrad)" stroke="rgba(255,160,200,0.5)" strokeWidth="0.8" />
-            {/* Candle wax texture */}
-            <line x1="85" y1="40" x2="85" y2="60" stroke="rgba(255,255,255,0.5)" strokeWidth="1.5" strokeLinecap="round" />
-
-            {/* ── FLAME ── */}
-            <g style={{ animation: 'flameFlicker 0.4s ease-in-out infinite', transformOrigin: '90px 28px' }}>
-              {/* Outer glow */}
-              <ellipse cx="90" cy="22" rx="14" ry="18" fill="url(#flameGlow)" />
-              {/* Outer flame */}
-              <path d="M 90 4 Q 100 14 97 24 Q 94 30 90 28 Q 86 30 83 24 Q 80 14 90 4 Z" fill="#ff9800" opacity="0.9" />
-              {/* Inner flame */}
-              <path d="M 90 10 Q 96 18 94 24 Q 92 28 90 27 Q 88 28 86 24 Q 84 18 90 10 Z" fill="#ffeb3b" opacity="0.95" />
-              {/* Core white */}
-              <ellipse cx="90" cy="24" rx="3" ry="4" fill="rgba(255,255,255,0.9)" />
-            </g>
-
-            {/* ── SPARKLES ── */}
-            {[
-              [40,  60,  '1.0s'], [140, 72,  '1.7s'],
-              [30, 130,  '2.3s'], [152, 112, '0.5s'],
-              [76,  30,  '1.2s'], [108, 26,  '0.9s']
-            ].map(([sx, sy, delay], i) => (
-              <g key={i} style={{ animation: `sparkle 2.4s ${delay} ease-in-out infinite` }}>
-                <path d={`M ${sx} ${Number(sy)-8} L ${Number(sx)+2} ${sy} L ${Number(sx)+8} ${sy} L ${Number(sx)+2} ${Number(sy)+3} L ${Number(sx)+4} ${Number(sy)+10} L ${sx} ${Number(sy)+5} L ${Number(sx)-4} ${Number(sy)+10} L ${Number(sx)-2} ${Number(sy)+3} L ${Number(sx)-8} ${sy} L ${Number(sx)-2} ${sy} Z`}
-                  fill={['#f9d96e','#ff8da1','#c8aee8','#ffd0e8','#ffeb3b','#80c8ff'][i]}
-                  opacity="0.85"
-                  style={{ transformOrigin: `${sx}px ${sy}px` }}
-                />
-              </g>
-            ))}
-
-          </svg>
-        </div>
+        <Cake3D />
       </div>
 
       {/* Header Container for Center Text */}
