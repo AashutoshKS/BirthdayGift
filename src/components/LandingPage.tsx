@@ -50,7 +50,7 @@ export default function LandingPage({ onNext }: Props) {
       setTimeout(() => setShowTurnOnMessage(false), 0)
     }
 
-    if (isHoveringLights) {
+    if (lightsOn && !isHoveringLights) {
       timer2 = setTimeout(() => {
         setShowBillMessage(true)
       }, 10000)
@@ -501,7 +501,7 @@ export default function LandingPage({ onNext }: Props) {
     </div>
   )}
 
-  {showBillMessage && isHoveringLights && (
+  {showBillMessage && lightsOn && !isHoveringLights && (
     <div style={{
       position: 'absolute', top: 130, left: '50%', transform: 'translateX(-50%)',
       background: 'rgba(255, 60, 100, 0.9)', backdropFilter: 'blur(12px)',
@@ -514,7 +514,7 @@ export default function LandingPage({ onNext }: Props) {
       display: 'flex', alignItems: 'center', gap: '10px'
     }}>
       <span style={{ fontSize: 20 }}>💸</span>
-      Tanisha, bijli ka bill kon bharega ??? Tanisha you need to turn off the light
+      madam ji.. bijli ka bill kon bharegaaa
     </div>
   )}
 
