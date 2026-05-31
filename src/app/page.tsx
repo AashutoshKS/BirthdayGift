@@ -28,28 +28,6 @@ export default function Home() {
 
   return (
     <div className="page-container">
-      {/* Progress dots */}
-      <div style={{
-        position: 'fixed', bottom: 20, left: '50%', transform: 'translateX(-50%)',
-        display: 'flex', gap: 8, zIndex: 100,
-      }}>
-        {pages.map((_, i) => (
-          <button
-            key={i}
-            onClick={() => goTo(i)}
-            style={{
-              width: i === currentPage ? 24 : 8,
-              height: 8,
-              borderRadius: 4,
-              background: i === currentPage ? '#f4879a' : 'rgba(212,176,128,0.6)',
-              border: 'none',
-              cursor: 'pointer',
-              transition: 'all 0.3s ease',
-              padding: 0,
-            }}
-          />
-        ))}
-      </div>
       {pages[currentPage]}
     </div>
   )
