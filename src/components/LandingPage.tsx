@@ -414,20 +414,22 @@ export default function LandingPage({ onNext }: Props) {
       <filter id="pshadow" x="-10%" y="-10%" width="130%" height="130%">
         <feDropShadow dx="1" dy="2" stdDeviation="3" floodOpacity=".15" />
       </filter>
+      <clipPath id="pic1">
+        <rect x="14" y="16" width="58" height="46" rx="1" />
+      </clipPath>
+      <clipPath id="pic2">
+        <rect x="78" y="20" width="58" height="46" rx="1" />
+      </clipPath>
     </defs>
     <g transform="rotate(-6,50,70)">
       <rect x="8" y="10" width="70" height="72" rx="2" fill="white" filter="url(#pshadow)" />
-      <rect x="14" y="16" width="58" height="46" rx="1" fill="#c8b8a8" />
-      <ellipse cx="35" cy="35" rx="8" ry="9" fill="#a09080" />
-      <path d="M24,52 Q35,44 46,52" fill="#a09080" />
-      <ellipse cx="55" cy="33" rx="8" ry="9" fill="#b0a090" />
-      <path d="M44,50 Q55,42 66,50" fill="#b0a090" />
+      <rect x="14" y="16" width="58" height="46" rx="1" fill="#eee" />
+      <image href="/tanisha_animated_1.png" x="14" y="16" width="58" height="46" preserveAspectRatio="xMidYMid slice" clipPath="url(#pic1)" />
     </g>
     <g transform="rotate(4,105,70)">
       <rect x="72" y="14" width="70" height="72" rx="2" fill="white" filter="url(#pshadow)" />
-      <rect x="78" y="20" width="58" height="46" rx="1" fill="#d0c0b0" />
-      <ellipse cx="100" cy="36" rx="9" ry="10" fill="#b0a090" />
-      <path d="M88,54 Q100,46 112,54" fill="#b0a090" />
+      <rect x="78" y="20" width="58" height="46" rx="1" fill="#eee" />
+      <image href="/tanisha_animated_2.png" x="78" y="20" width="58" height="46" preserveAspectRatio="xMidYMid slice" clipPath="url(#pic2)" />
     </g>
   </svg>
 
