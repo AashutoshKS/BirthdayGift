@@ -165,21 +165,21 @@ export default function LayersPage({ onNext, onPrev }: Props) {
                   height: isFinal ? 160 : 130, // Bottom one is fully visible
                   background: l.color,
                   borderRadius: '12px',
-                  zIndex: 10 - i,
+                  zIndex: viewed === i ? 20 : 10 - i,
                   marginTop: i === 0 ? 0 : -65,
-                  boxShadow: '0 8px 24px rgba(0,0,0,0.15)',
+                  boxShadow: viewed === i ? '12px 16px 40px rgba(0,0,0,0.2)' : '0 8px 24px rgba(0,0,0,0.15)',
                   border: '1px solid rgba(0,0,0,0.08)',
                   cursor: isLocked ? 'not-allowed' : 'pointer',
-                  transition: 'transform 0.3s, filter 0.3s',
-                  transform: viewed === i ? 'translateX(15px) scale(1.02)' : 'none',
+                  transition: 'transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s',
+                  transform: viewed === i ? 'translateX(40px) translateY(-15px) scale(1.08) rotate(2deg)' : 'none',
                   filter: isLocked ? 'brightness(0.9) grayscale(0.2)' : 'brightness(1)',
                   display: 'flex',
                   justifyContent: 'center',
                   alignItems: 'center',
                   transformStyle: 'preserve-3d'
                 }}
-                onMouseEnter={(e) => { if (!isLocked) e.currentTarget.style.transform = 'translateX(15px) scale(1.05)' }}
-                onMouseLeave={(e) => { if (!isLocked) e.currentTarget.style.transform = viewed === i ? 'translateX(15px) scale(1.02)' : 'none' }}
+                onMouseEnter={(e) => { if (!isLocked && viewed !== i) e.currentTarget.style.transform = 'translateX(15px) scale(1.02)' }}
+                onMouseLeave={(e) => { if (!isLocked && viewed !== i) e.currentTarget.style.transform = 'none' }}
               >
                 {/* Envelope Flap (Top Polygon) */}
                 <div style={{
