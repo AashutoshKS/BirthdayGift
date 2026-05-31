@@ -57,35 +57,98 @@ export default function LandingPage({ onNext }: Props) {
         background: 'linear-gradient(180deg,#faf0e4 0%,#f7ead8 100%)',
       }} />
 
-      {/* Desk floor */}
+      {/* Desk floor surface */}
       <div style={{
         position: 'absolute', bottom: 0, left: 0, right: 0, height: '36%',
-        background: 'linear-gradient(to bottom,#e8c99a 0%,#d4b080 100%)',
+        background: 'repeating-linear-gradient(90deg, rgba(255,255,255,0.035) 0px, rgba(255,255,255,0.035) 10px, rgba(0,0,0,0.035) 10px, rgba(0,0,0,0.035) 20px), linear-gradient(to bottom, #d2a679 0%, #b08258 75%, #8c603a 100%)',
+        boxShadow: 'inset 0 15px 30px rgba(0,0,0,0.12)',
+        borderTop: '5px solid #e8c4a0',
+        zIndex: 18,
       }}>
-        <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 6, background: '#c9a06a' }} />
+        {/* Soft shadow cast on the table top by the background wall */}
+        <div style={{
+          position: 'absolute', top: 0, left: 0, right: 0, height: '40px',
+          background: 'linear-gradient(to bottom, rgba(0,0,0,0.08), transparent)',
+          pointerEvents: 'none'
+        }} />
+        
+        {/* Shiny table finish reflection */}
+        <div style={{
+          position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
+          background: 'linear-gradient(135deg, rgba(255,255,255,0.12) 0%, transparent 60%, rgba(0,0,0,0.06) 100%)',
+          pointerEvents: 'none'
+        }} />
       </div>
 
       {/* String Lights — full width SVG */}
       <svg
         onMouseEnter={() => { setLightsOn(true); setIsHoveringLights(true); }}
         onMouseLeave={() => setIsHoveringLights(false)}
-        style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: 110, pointerEvents: 'auto', cursor: 'pointer', zIndex: 30 }}
-        viewBox="0 0 1920 110" preserveAspectRatio="none"
+        style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: 120, pointerEvents: 'auto', cursor: 'pointer', zIndex: 30 }}
+        viewBox="0 0 1920 120" preserveAspectRatio="none"
         xmlns="http://www.w3.org/2000/svg"
       >
+        <defs>
+          <linearGradient id="metalGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#bf953f" />
+            <stop offset="25%" stopColor="#fcf6ba" />
+            <stop offset="50%" stopColor="#b38728" />
+            <stop offset="75%" stopColor="#fbf5b7" />
+            <stop offset="100%" stopColor="#aa771c" />
+          </linearGradient>
+          <radialGradient id="bulbGlowRadial" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="rgba(254, 240, 138, 1)" />
+            <stop offset="40%" stopColor="rgba(245, 158, 11, 0.55)" />
+            <stop offset="100%" stopColor="rgba(245, 158, 11, 0)" />
+          </radialGradient>
+        </defs>
         <path d="M-10,10 Q200,70 480,20 Q760,70 960,12 Q1160,70 1440,18 Q1700,70 1930,10"
-          fill="none" stroke="#8a6a3a" strokeWidth="2" />
+          fill="none" stroke="#8a6a3a" strokeWidth="2.5" />
         <g style={{ animation: lightsOn ? 'glow 3s ease-in-out infinite' : 'none' }}>
           {[
             { x: 160, drop: 46 }, { x: 420, drop: 30 }, { x: 680, drop: 52 },
             { x: 960, drop: 18 }, { x: 1240, drop: 46 }, { x: 1500, drop: 28 }, { x: 1760, drop: 44 }
           ].map((b, i) => (
             <g key={i}>
-              <line x1={b.x} y1={b.drop} x2={b.x} y2={b.drop + 14} stroke="#8a6a3a" strokeWidth="2" />
-              <rect x={b.x - 5} y={b.drop + 14} width="10" height="6" rx="1" fill="#7a5a2a" />
-              <ellipse cx={b.x} cy={b.drop + 26} rx="12" ry="14" fill={lightsOn ? "#f9d96e" : "#a89a7a"} stroke="#c89030" strokeWidth="1" />
-              <ellipse cx={b.x} cy={b.drop + 26} rx="7" ry="8" fill={lightsOn ? "#fce97e" : "#d8c8a0"} opacity={lightsOn ? ".7" : ".3"} />
-              {lightsOn && <circle cx={b.x} cy={b.drop + 26} r="28" fill="#f9d96e" opacity=".12" />}
+              {/* Cord drop wire */}
+              <line x1={b.x} y1={b.drop} x2={b.x} y2={b.drop + 12} stroke="#8a6a3a" strokeWidth="2.5" />
+              
+              {/* Brass screw thread holder */}
+              <rect x={b.x - 6} y={b.drop + 12} width="12" height="8" rx="1" fill="url(#metalGrad)" stroke="#5c4314" strokeWidth="0.5" />
+              <line x1={b.x - 6} y1={b.drop + 15} x2={b.x + 6} y2={b.drop + 15} stroke="#5c4314" strokeWidth="0.8" />
+              <line x1={b.x - 6} y1={b.drop + 18} x2={b.x + 6} y2={b.drop + 18} stroke="#5c4314" strokeWidth="0.8" />
+              
+              {/* Bulb Glass Shadow / Glow Backdrop */}
+              {lightsOn && (
+                <circle cx={b.x} cy={b.drop + 36} r="32" fill="url(#bulbGlowRadial)" opacity="0.8" />
+              )}
+
+              {/* Glass bulb shape */}
+              <path
+                d={`M ${b.x - 6} ${b.drop + 20} C ${b.x - 6} ${b.drop + 25}, ${b.x - 14} ${b.drop + 28}, ${b.x - 14} ${b.drop + 37} C ${b.x - 14} ${b.drop + 46}, ${b.x - 7} ${b.drop + 52}, ${b.x} ${b.drop + 52} C ${b.x + 7} ${b.drop + 52}, ${b.x + 14} ${b.drop + 46}, ${b.x + 14} ${b.drop + 37} C ${b.x + 14} ${b.drop + 28}, ${b.x + 6} ${b.drop + 25}, ${b.x + 6} ${b.drop + 20} Z`}
+                fill={lightsOn ? "rgba(253, 224, 71, 0.75)" : "rgba(220, 215, 200, 0.4)"}
+                stroke={lightsOn ? "#f59e0b" : "#9ca3af"}
+                strokeWidth="1.5"
+              />
+
+              {/* Glowing Filament */}
+              <path
+                d={`M ${b.x - 4} ${b.drop + 40} L ${b.x - 2} ${b.drop + 30} L ${b.x + 2} ${b.drop + 30} L ${b.x + 4} ${b.drop + 40}`}
+                fill="none"
+                stroke={lightsOn ? "#ef4444" : "#4b5563"}
+                strokeWidth="1.2"
+                opacity={lightsOn ? 1 : 0.7}
+              />
+              <circle cx={b.x} cy={b.drop + 30} r="1.2" fill={lightsOn ? "#fff" : "#4b5563"} />
+
+              {/* Glass reflection highlight */}
+              <path
+                d={`M ${b.x - 9} ${b.drop + 30} A 10 10 0 0 1 ${b.x - 3} ${b.drop + 23}`}
+                fill="none"
+                stroke="rgba(255,255,255,0.7)"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+              />
             </g>
           ))}
         </g>
