@@ -283,7 +283,7 @@ export default function LandingPage({ onNext }: Props) {
         transform: 'translateX(-50%)',
         width: '100%',
         maxWidth: 680,
-        zIndex: 10,
+        zIndex: 25,
         textAlign: 'center',
       }}>
         <h1 style={{
@@ -494,7 +494,8 @@ export default function LandingPage({ onNext }: Props) {
       border: '1px solid rgba(255,255,255,0.1)',
       fontFamily: 'DM Sans, sans-serif', fontSize: 16, fontWeight: 500, color: '#fce4ea',
       animation: 'pop 0.5s ease forwards', pointerEvents: 'none',
-      display: 'flex', alignItems: 'center', gap: '10px'
+      display: 'flex', alignItems: 'center', gap: '10px',
+      whiteSpace: 'nowrap', width: 'max-content', maxWidth: '90vw'
     }}>
       <span style={{ fontSize: 20 }}>🙄</span>
       Tanisha, you need to turn on the light ..
@@ -511,7 +512,8 @@ export default function LandingPage({ onNext }: Props) {
       border: '1px solid rgba(255,255,255,0.2)',
       fontFamily: 'DM Sans, sans-serif', fontSize: 16, fontWeight: 600, color: '#fff',
       animation: 'pop 0.5s ease forwards', pointerEvents: 'none',
-      display: 'flex', alignItems: 'center', gap: '10px'
+      display: 'flex', alignItems: 'center', gap: '10px',
+      whiteSpace: 'nowrap', width: 'max-content', maxWidth: '90vw'
     }}>
       <span style={{ fontSize: 20 }}>💸</span>
       madam ji.. bijli ka bill kon bharegaaa
