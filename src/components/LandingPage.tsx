@@ -297,16 +297,27 @@ export default function LandingPage({ onNext }: Props) {
         }}>
           Happy Birthday Madam Tanisha!
         </h1>
+        <button className="btn-primary" onClick={onNext} style={{ fontSize: 17, padding: '16px 44px' }}>
+          start the journey
+        </button>
+      </div>
+
+      <div style={{
+        position: 'absolute',
+        bottom: '20px',
+        left: 0,
+        width: '100%',
+        textAlign: 'center',
+        zIndex: 25,
+        pointerEvents: 'none',
+      }}>
         <p style={{
           fontFamily: 'DM Sans, sans-serif', fontSize: 19, fontWeight: 600,
-          color: '#4a3a28', lineHeight: 1.6, marginBottom: 32,
+          color: '#4a3a28', lineHeight: 1.6, margin: 0,
           textShadow: '0 2px 10px rgba(255,255,255,0.9), 0 0 15px rgba(255,255,255,1)'
         }}>
-          A little corner of the internet<br />made especially for you.
+          A little corner of the internet made especially for you.
         </p>
-        <button className="btn-primary" onClick={onNext} style={{ fontSize: 17, padding: '16px 44px' }}>
-          Enter Your Birthday Space ✨
-        </button>
       </div>
 
       {/* ── DESK OBJECTS ── all pinned to bottom */}

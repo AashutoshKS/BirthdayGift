@@ -82,7 +82,7 @@ function CakeModel() {
   })
 
   return (
-    <group position={[0, -1.8, 0]}>
+    <group position={[0, -0.6, 0]}>
       <Float speed={2} rotationIntensity={0.1} floatIntensity={0.5}>
         <group ref={cakeRef}>
           {/* Plate */}
