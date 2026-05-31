@@ -9,7 +9,6 @@ export default function LandingPage({ onNext }: Props) {
   const [isHoveringLights, setIsHoveringLights] = useState(false)
   const [showTurnOnMessage, setShowTurnOnMessage] = useState(false)
   const [showBillMessage, setShowBillMessage] = useState(false)
-  const [candleLit, setCandleLit] = useState(true)
   const [bubble, setBubble] = useState<{ text: string; left?: string; right?: string; bottom: string } | null>(null)
 
   const triggerBubble = (text: string, pos: { left?: string; right?: string; bottom: string }) => {
@@ -138,28 +137,28 @@ export default function LandingPage({ onNext }: Props) {
       <style>{`
         @keyframes orbitCake {
           0% {
-            transform: translate(-50%, -50%) rotate(0deg) translateX(250px) rotate(0deg) scale(0.65);
-            opacity: 0.45;
+            transform: translate(-50%, -50%) rotate(0deg) translateX(300px) rotate(0deg) scale(0.85);
+            opacity: 0.35;
             z-index: 2;
           }
           30% {
-            transform: translate(-50%, -50%) rotate(100deg) translateX(250px) rotate(-100deg) scale(0.9);
+            transform: translate(-50%, -50%) rotate(100deg) translateX(300px) rotate(-100deg) scale(1.1);
             opacity: 0.85;
             z-index: 2;
           }
           50% {
-            transform: translate(-50%, -50%) rotate(180deg) translateX(250px) rotate(-180deg) scale(1.2);
+            transform: translate(-50%, -50%) rotate(180deg) translateX(300px) rotate(-180deg) scale(1.45);
             opacity: 1;
             z-index: 12;
           }
           80% {
-            transform: translate(-50%, -50%) rotate(260deg) translateX(250px) rotate(-260deg) scale(0.9);
+            transform: translate(-50%, -50%) rotate(260deg) translateX(300px) rotate(-260deg) scale(1.1);
             opacity: 0.85;
             z-index: 12;
           }
           100% {
-            transform: translate(-50%, -50%) rotate(360deg) translateX(250px) rotate(-360deg) scale(0.65);
-            opacity: 0.45;
+            transform: translate(-50%, -50%) rotate(360deg) translateX(300px) rotate(-360deg) scale(0.85);
+            opacity: 0.35;
             z-index: 2;
           }
         }
@@ -181,8 +180,8 @@ export default function LandingPage({ onNext }: Props) {
           position: 'absolute',
           top: '38%',
           left: '50%',
-          width: 140,
-          height: 140,
+          width: 210,
+          height: 210,
           animation: 'orbitCake 12s linear infinite',
           pointerEvents: 'none',
         }}>
@@ -266,49 +265,69 @@ export default function LandingPage({ onNext }: Props) {
     <text x="65" y="101" textAnchor="middle" fontSize="8" fontFamily="sans-serif" fill="#c06078" fontWeight="600">instax mini</text>
   </svg>
 
-  {/* Plant */}
+  {/* Flowers Pot */}
   <svg
-    onClick={() => triggerBubble("I grow happy thoughts because of you, Tanisha! 🌱", { left: "20%", bottom: "calc(4% + 120px)" })}
+    onClick={() => triggerBubble("sooocha ki tumko flowers pasand honge too y elo virtual phoolll... mhm! 🌸", { left: "20%", bottom: "calc(4% + 120px)" })}
     style={{
-      position: 'absolute', bottom: '4%', left: 'clamp(160px,16%,240px)', width: 'clamp(70px,7vw,100px)', zIndex: 20,
+      position: 'absolute', bottom: '4%', left: 'clamp(160px,16%,240px)', width: 'clamp(85px,9vw,120px)', zIndex: 20,
       cursor: 'pointer', transition: 'all 0.2s ease-in-out'
     }}
     onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.05) translateY(-5px)'; e.currentTarget.style.filter = 'drop-shadow(0 8px 16px rgba(0,0,0,0.15))'; }}
     onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1) translateY(0)'; e.currentTarget.style.filter = 'none'; }}
     viewBox="0 0 80 110"
   >
-    <polygon points="14,70 66,70 58,105 22,105" fill="#c8956a" />
-    <rect x="10" y="64" width="60" height="10" rx="4" fill="#b07848" />
-    <ellipse cx="40" cy="70" rx="26" ry="6" fill="#8a5c38" />
-    <line x1="40" y1="64" x2="40" y2="40" stroke="#4a8040" strokeWidth="3" />
-    <path d="M40,55 Q20,38 18,18 Q32,28 40,48" fill="#5aaa50" />
-    <path d="M40,50 Q60,32 64,14 Q48,26 40,46" fill="#4a9440" />
-    <path d="M40,42 Q16,30 12,8 Q28,20 40,38" fill="#60b858" />
-    <path d="M40,38 Q62,24 68,4 Q52,18 40,34" fill="#52a848" />
+    {/* Pot */}
+    <polygon points="18,74 62,74 54,105 26,105" fill="#d4b080" stroke="#b08858" strokeWidth="1" />
+    <rect x="14" y="68" width="52" height="7" rx="3" fill="#b08858" />
+    <ellipse cx="40" cy="74" rx="22" ry="4" fill="#8a5c38" />
+    
+    {/* Stems */}
+    <path d="M 40 70 Q 30 50 25 35" fill="none" stroke="#4a8040" strokeWidth="2.5" strokeLinecap="round" />
+    <path d="M 40 70 Q 40 45 42 30" fill="none" stroke="#4a8040" strokeWidth="2.5" strokeLinecap="round" />
+    <path d="M 40 70 Q 50 50 58 38" fill="none" stroke="#4a8040" strokeWidth="2.5" strokeLinecap="round" />
+
+    {/* Leaves */}
+    <path d="M 32 55 Q 22 52 24 45 Q 31 48 32 55" fill="#5aaa50" />
+    <path d="M 45 52 Q 55 50 53 42 Q 47 45 45 52" fill="#4a9440" />
+
+    {/* Flower 1 (Left - Pink) */}
+    <circle cx="25" cy="35" r="7" fill="#ff8da1" />
+    <circle cx="19" cy="31" r="5" fill="#ffb3c1" />
+    <circle cx="31" cy="39" r="5" fill="#ffb3c1" />
+    <circle cx="19" cy="39" r="5" fill="#ffb3c1" />
+    <circle cx="31" cy="31" r="5" fill="#ffb3c1" />
+    <circle cx="25" cy="35" r="3.5" fill="#ffd966" />
+
+    {/* Flower 2 (Center - Yellow/Orange) */}
+    <circle cx="42" cy="30" r="8" fill="#ffd966" />
+    <circle cx="35" cy="25" r="5.5" fill="#ffe599" />
+    <circle cx="49" cy="35" r="5.5" fill="#ffe599" />
+    <circle cx="35" cy="35" r="5.5" fill="#ffe599" />
+    <circle cx="49" cy="25" r="5.5" fill="#ffe599" />
+    <circle cx="42" cy="30" r="4" fill="#e06666" />
+
+    {/* Flower 3 (Right - Purple) */}
+    <circle cx="58" cy="38" r="6" fill="#c8aee8" />
+    <circle cx="53" cy="34" r="4.5" fill="#d9c5f2" />
+    <circle cx="63" cy="42" r="4.5" fill="#d9c5f2" />
+    <circle cx="53" cy="42" r="4.5" fill="#d9c5f2" />
+    <circle cx="63" cy="34" r="4.5" fill="#d9c5f2" />
+    <circle cx="58" cy="38" r="3" fill="#ffeb3b" />
   </svg>
 
   {/* Candle */}
   <svg
-    onClick={() => {
-      const isLit = !candleLit;
-      setCandleLit(isLit);
-      triggerBubble(isLit ? "Candle lit again! Make a wish! 🕯️✨" : "Blow it and make a secret wish... oops, you blew it! 🕯️✨", { left: "clamp(260px,26%,360px)", bottom: "calc(36% + 120px)" });
-    }}
     style={{
       position: 'absolute', bottom: 'calc(36% - 2px)', left: 'clamp(260px,26%,360px)', zIndex: 20,
-      width: 48, height: 110, cursor: 'pointer', transition: 'all 0.2s ease-in-out',
-      filter: candleLit ? 'drop-shadow(0 0 14px rgba(249, 192, 48, 0.65))' : 'none'
+      width: 48, height: 110, transition: 'all 0.2s ease-in-out',
+      filter: 'drop-shadow(0 0 14px rgba(249, 192, 48, 0.65))'
     }}
-    onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.05)'; }}
-    onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1)'; }}
     viewBox="0 0 22 55"
   >
-    {candleLit && (
-      <g style={{ animation: 'flicker 1.4s ease-in-out infinite alternate', transformOrigin: '11px 12px' }}>
-        <path d="M11,2 Q16,8 14,14 Q12,18 11,16 Q10,18 8,14 Q6,8 11,2Z" fill="#f9c030" />
-        <path d="M11,5 Q14,10 12.5,14 Q11.5,16 11,15 Q10.5,16 9.5,14 Q8,10 11,5Z" fill="#fff0a0" opacity=".7" />
-      </g>
-    )}
+    <g style={{ animation: 'flicker 1.4s ease-in-out infinite alternate', transformOrigin: '11px 12px' }}>
+      <path d="M11,2 Q16,8 14,14 Q12,18 11,16 Q10,18 8,14 Q6,8 11,2Z" fill="#f9c030" />
+      <path d="M11,5 Q14,10 12.5,14 Q11.5,16 11,15 Q10.5,16 9.5,14 Q8,10 11,5Z" fill="#fff0a0" opacity=".7" />
+    </g>
     <line x1="11" y1="16" x2="11" y2="22" stroke="#5a3010" strokeWidth="1.5" strokeLinecap="round" />
     <rect x="3" y="22" width="16" height="30" rx="3" fill="#ffb7d5" stroke="#f4879a" strokeWidth="1" />
     <rect x="3" y="22" width="16" height="6" rx="3" fill="#f4879a" />
