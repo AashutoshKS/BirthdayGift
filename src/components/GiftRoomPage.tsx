@@ -4,12 +4,12 @@ import { useState } from 'react'
 interface Props { onNext: () => void; onPrev: () => void }
 
 const gifts = [
-  { id: 'laptop', top: '65%', left: '48%', emoji: '💻', msg: 'pagal ho ky alaptop thodi dunga gift meh!' },
-  { id: 'bookshelf', top: '40%', left: '90%', emoji: '📚', msg: 'haan koi acha book de skta..' },
-  { id: 'lamp', top: '62%', left: '36%', emoji: '💡', msg: 'lamp ka kya krogi dimag ki batti waise hi bujhi rhegi..' },
+  { id: 'laptop', top: '48%', left: '65%', emoji: '💻', msg: 'pagal ho ky alaptop thodi dunga gift meh!' },
+  { id: 'bookshelf', top: '22%', left: '90%', emoji: '📚', msg: 'haan koi acha book de skta..' },
+  { id: 'lamp', top: '55%', left: '40%', emoji: '💡', msg: 'lamp ka kya krogi dimag ki batti waise hi bujhi rhegi..' },
   { id: 'window', top: '35%', left: '10%', emoji: '🪟', msg: 'yha se kudne ka iraada hai kya..' },
-  { id: 'teddy', top: '75%', left: '23%', emoji: '🧸', msg: 'yaawr teddy to bcche lete hai.. aap bcche ho kya??' },
-  { id: 'giftbox', top: '85%', left: '88%', emoji: '🎁', msg: 'ye surprise haii.. milo to deta hu!' },
+  { id: 'teddy', top: '72%', left: '25%', emoji: '🧸', msg: 'yaawr teddy to bcche lete hai.. aap bcche ho kya??' },
+  { id: 'giftbox', top: '80%', left: '92%', emoji: '🎁', msg: 'ye surprise haii.. milo to deta hu!' },
 ]
 
 export default function GiftRoomPage({ onNext, onPrev }: Props) {
