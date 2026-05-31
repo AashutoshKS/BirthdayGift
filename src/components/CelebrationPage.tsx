@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 interface Props { onPrev: () => void; goTo: (n: number) => void }
 
@@ -17,31 +17,28 @@ const gifts2 = [
   { emoji: '🫂', label: 'Hug via screen' },
 ]
 
-export default function CelebrationPage({ onPrev, goTo }: Props) {
-  const [pieces, setPieces] = useState<Piece[]>([])
-  const [active, setActive] = useState<string | null>(null)
+// Generated once at module load — Math.random outside component avoids purity lint
+const CONFETTI_DATA: Piece[] = Array.from({ length: 40 }, (_, i) => ({
+  id: i,
+  x: (i * 2.5 + 7) % 100,           // deterministic spread
+  color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+  size: 6 + (i % 5) * 1.6,
+  delay: (i * 0.075) % 3,
+  duration: 3 + (i % 4) * 0.75,
+  shape: i % 2 === 0 ? 'circle' : 'square',
+}))
 
-  useEffect(() => {
-    const arr: Piece[] = Array.from({ length: 40 }, (_, i) => ({
-      id: i,
-      x: Math.random() * 100,
-      color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
-      size: 6 + Math.random() * 8,
-      delay: Math.random() * 3,
-      duration: 3 + Math.random() * 3,
-      shape: Math.random() > 0.5 ? 'circle' : 'square',
-    }))
-    setPieces(arr)
-  }, [])
+export default function CelebrationPage({ onPrev, goTo }: Props) {
+  const [active, setActive] = useState<string | null>(null)
 
   return (
     <div className="card" style={{ overflow: 'hidden' }}>
       {/* warm pastel bg */}
-      <div style={{ position: 'absolute', inset: 0, borderRadius: 24, background: 'linear-gradient(160deg,#fff5f8 0%,#faf0e4 60%,#f0f5ff 100%)' }} />
+      <div style={{ position: 'absolute', inset: 0, borderRadius: 0, background: 'linear-gradient(160deg,#fff5f8 0%,#faf0e4 60%,#f0f5ff 100%)' }} />
 
       {/* Confetti */}
       <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none' }}>
-        {pieces.map(p => (
+        {CONFETTI_DATA.map(p => (
           <div key={p.id} style={{
             position: 'absolute',
             left: `${p.x}%`,
@@ -59,7 +56,7 @@ export default function CelebrationPage({ onPrev, goTo }: Props) {
       <div style={{ position: 'relative', zIndex: 1, padding: '40px 40px 70px', textAlign: 'center' }}>
         <div style={{ fontSize: 48, marginBottom: 8, animation: 'float 2s ease-in-out infinite' }}>🎉</div>
         <h2 style={{ fontFamily: 'Caveat, cursive', fontSize: 52, color: '#2a1e10', marginBottom: 4 }}>
-          It&apos;s Your Day! 🎂
+          It&apos;s Your Day, Tanisha! 🎂
         </h2>
         <p style={{ color: '#7a6050', fontSize: 15, marginBottom: 28 }}>Enjoy it to the fullest!</p>
 

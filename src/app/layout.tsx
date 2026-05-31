@@ -2,8 +2,8 @@ import type { Metadata } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'Happy Birthday! 🎂',
-  description: 'A little corner of the internet made especially for you.',
+  title: 'Happy Birthday Tanisha! 🎂',
+  description: 'A little corner of the internet made especially for you, Tanisha.',
 }
 
 export default function RootLayout({

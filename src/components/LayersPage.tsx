@@ -36,8 +36,8 @@ const layers = [
     label: 'Final ✨',
     color: '#f4eefe',
     border: '#c8aee8',
-    title: 'Happy Birthday, superstar! 🎂',
-    message: 'May this year bring you everything you\'ve been quietly wishing for — and even the things you haven\'t dared to wish yet. You deserve it all. Every single bit. ♡',
+    title: 'Happy Birthday, Tanisha! 🎂',
+    message: 'May this year bring you everything you&apos;ve been quietly wishing for — and even the things you haven&apos;t dared to wish yet. You deserve it all. Every single bit. ♡',
   },
 ]
 
@@ -117,7 +117,7 @@ export default function LayersPage({ onNext, onPrev }: Props) {
             <div style={{ textAlign: 'center', paddingTop: 60 }}>
               <div style={{ fontSize: 64 }}>🎉</div>
               <h3 style={{ fontFamily: 'Caveat, cursive', fontSize: 36, color: '#2a1e10', marginTop: 16 }}>All layers opened!</h3>
-              <p style={{ color: '#7a6050', marginTop: 8, marginBottom: 24 }}>You've uncovered every little note ♡</p>
+              <p style={{ color: '#7a6050', marginTop: 8, marginBottom: 24 }}>You&apos;ve uncovered every little note ♡</p>
               <button className="btn-primary" onClick={onNext}>Continue the Journey →</button>
             </div>
           )}

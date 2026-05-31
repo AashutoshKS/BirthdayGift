@@ -3,6 +3,19 @@ import { useState } from 'react'
 
 interface Props { onNext: () => void; onPrev: () => void }
 
+interface Star {
+  left: number; top: number; size: number; opacity: number; duration: number;
+}
+
+// Deterministic star positions computed once at module load
+const STARS: Star[] = Array.from({ length: 24 }, (_, i) => ({
+  left: (i * 4.2 + 3) % 100,
+  top: (i * 3.7 + 5) % 80,
+  size: i % 3 === 0 ? 4 : 2,
+  opacity: 0.3 + (i % 5) * 0.1,
+  duration: 1.5 + (i % 4) * 0.5,
+}))
+
 export default function FinalSurprisePage({ onNext, onPrev }: Props) {
   const [revealed, setRevealed] = useState(false)
 
@@ -12,21 +25,21 @@ export default function FinalSurprisePage({ onNext, onPrev }: Props) {
       <div style={{
         position: 'absolute', inset: 0,
         background: 'linear-gradient(160deg,#2a1060 0%,#5a2090 50%,#8040c0 100%)',
-        borderRadius: 24,
+        borderRadius: 0,
       }} />
 
       {/* Stars */}
-      {[...Array(24)].map((_, i) => (
+      {STARS.map((s, i) => (
         <div key={i} style={{
           position: 'absolute',
-          left: `${Math.random() * 100}%`,
-          top: `${Math.random() * 80}%`,
-          width: i % 3 === 0 ? 4 : 2,
-          height: i % 3 === 0 ? 4 : 2,
+          left: `${s.left}%`,
+          top: `${s.top}%`,
+          width: s.size,
+          height: s.size,
           borderRadius: '50%',
           background: '#fff',
-          opacity: 0.3 + Math.random() * 0.5,
-          animation: `glow ${1.5 + Math.random() * 2}s ease-in-out infinite`,
+          opacity: s.opacity,
+          animation: `glow ${s.duration}s ease-in-out infinite`,
         }} />
       ))}
 
@@ -75,7 +88,7 @@ export default function FinalSurprisePage({ onNext, onPrev }: Props) {
           }}>
             <div style={{ fontSize: 56, marginBottom: 16 }}>🎂</div>
             <h2 style={{ fontFamily: 'Caveat, cursive', fontSize: 52, color: '#fff', lineHeight: 1.1, marginBottom: 16 }}>
-              Happy Birthday!
+              Happy Birthday Tanisha!
             </h2>
             <p style={{ color: 'rgba(255,255,255,.9)', fontSize: 16, lineHeight: 1.8, marginBottom: 12 }}>
               Keep shining, keep smiling
