@@ -48,29 +48,31 @@ export default function LandingPage({ onNext }: Props) {
     let timer1: NodeJS.Timeout;
     let timer2: NodeJS.Timeout;
 
-    if (!lightsOn) {
-      setTimeout(() => setShowBillMessage(false), 0)
-      timer1 = setTimeout(() => {
-        setShowTurnOnMessage(true)
-      }, 3000)
+    if (isHoveringLights) {
+      setTimeout(() => {
+        setShowBillMessage(false)
+        setShowTurnOnMessage(false)
+      }, 0)
     } else {
-      setTimeout(() => setShowTurnOnMessage(false), 0)
-    }
-
-    if (lightsOn && !isHoveringLights) {
-      timer2 = setTimeout(() => {
-        setShowBillMessage(true)
-        setLightsOn(false)
-      }, 10000)
-    } else {
-      setTimeout(() => setShowBillMessage(false), 0)
+      if (!lightsOn && !showBillMessage) {
+        timer1 = setTimeout(() => {
+          setShowTurnOnMessage(true)
+        }, 3000)
+      }
+      
+      if (lightsOn) {
+        timer2 = setTimeout(() => {
+          setShowBillMessage(true)
+          setLightsOn(false)
+        }, 10000)
+      }
     }
 
     return () => {
       clearTimeout(timer1)
       clearTimeout(timer2)
     }
-  }, [lightsOn, isHoveringLights])
+  }, [lightsOn, isHoveringLights, showBillMessage])
 
   useEffect(() => {
     // GSAP Magic Floating Animations
@@ -550,7 +552,7 @@ export default function LandingPage({ onNext }: Props) {
   }} />
 
   {/* Helpful Messages */}
-  {showTurnOnMessage && !lightsOn && (
+  {showTurnOnMessage && !lightsOn && !showBillMessage && !isHoveringLights && (
     <div style={{
       position: 'absolute', top: 130, left: '50%', transform: 'translateX(-50%)',
       background: 'rgba(20, 10, 30, 0.85)', backdropFilter: 'blur(12px)',
@@ -568,7 +570,7 @@ export default function LandingPage({ onNext }: Props) {
     </div>
   )}
 
-  {showBillMessage && lightsOn && !isHoveringLights && (
+  {showBillMessage && !isHoveringLights && (
     <div style={{
       position: 'absolute', top: 130, left: '50%', transform: 'translateX(-50%)',
       background: 'rgba(255, 60, 100, 0.9)', backdropFilter: 'blur(12px)',
@@ -582,7 +584,7 @@ export default function LandingPage({ onNext }: Props) {
       whiteSpace: 'nowrap', width: 'max-content', maxWidth: '90vw'
     }}>
       <span style={{ fontSize: 20 }}>💸</span>
-      madam ji.. bijli ka bill kon bharegaaa
+      madam ji!... bijli ka bill aap bharoge ??
     </div>
   )}
 
