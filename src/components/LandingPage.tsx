@@ -9,6 +9,19 @@ export default function LandingPage({ onNext }: Props) {
   const [isHoveringLights, setIsHoveringLights] = useState(false)
   const [showTurnOnMessage, setShowTurnOnMessage] = useState(false)
   const [showBillMessage, setShowBillMessage] = useState(false)
+  const [candleLit, setCandleLit] = useState(true)
+  const [bubble, setBubble] = useState<{ text: string; left?: string; right?: string; bottom: string } | null>(null)
+
+  const triggerBubble = (text: string, pos: { left?: string; right?: string; bottom: string }) => {
+    setBubble({ text, ...pos })
+  }
+
+  useEffect(() => {
+    if (bubble) {
+      const t = setTimeout(() => setBubble(null), 4000)
+      return () => clearTimeout(t)
+    }
+  }, [bubble])
 
   useEffect(() => {
     let timer1: NodeJS.Timeout;
@@ -122,32 +135,113 @@ export default function LandingPage({ onNext }: Props) {
         <span style={{ display: 'block', textAlign: 'right', fontSize: 20, marginTop: 6, color: '#a060d0', fontFamily: 'Caveat, cursive' }}>♡</span>
       </div>
 
-      {/* Center text */}
+      <style>{`
+        @keyframes orbitCake {
+          0% {
+            transform: translate(-50%, -50%) rotate(0deg) translateX(250px) rotate(0deg) scale(0.65);
+            opacity: 0.45;
+            z-index: 2;
+          }
+          30% {
+            transform: translate(-50%, -50%) rotate(100deg) translateX(250px) rotate(-100deg) scale(0.9);
+            opacity: 0.85;
+            z-index: 2;
+          }
+          50% {
+            transform: translate(-50%, -50%) rotate(180deg) translateX(250px) rotate(-180deg) scale(1.2);
+            opacity: 1;
+            z-index: 12;
+          }
+          80% {
+            transform: translate(-50%, -50%) rotate(260deg) translateX(250px) rotate(-260deg) scale(0.9);
+            opacity: 0.85;
+            z-index: 12;
+          }
+          100% {
+            transform: translate(-50%, -50%) rotate(360deg) translateX(250px) rotate(-360deg) scale(0.65);
+            opacity: 0.45;
+            z-index: 2;
+          }
+        }
+      `}</style>
+
+      {/* Header Container for Orbiting Cake & Center Text */}
       <div style={{
         position: 'absolute',
-        top: '13%',
+        top: '12%',
         left: '50%',
         transform: 'translateX(-50%)',
         width: '100%',
-        maxWidth: 580,
-        textAlign: 'center',
+        maxWidth: 620,
+        height: 260,
         zIndex: 10,
       }}>
-      <h1 style={{ fontFamily: 'Caveat, cursive', fontSize: 'clamp(64px,8vw,96px)', fontWeight: 700, color: '#1e1610', lineHeight: 1, marginBottom: 16 }}>
-        Happy Birthday Madam Tanisha!
-      </h1>
-      <p style={{ fontFamily: 'DM Sans, sans-serif', fontSize: 18, color: '#5a4a38', lineHeight: 1.6, marginBottom: 32 }}>
-        A little corner of the internet<br />made especially for you.
-      </p>
-      <button className="btn-primary" onClick={onNext} style={{ fontSize: 17, padding: '16px 44px' }}>
-        Enter Your Birthday Space ✨
-      </button>
-    </div>
+        {/* Revolving Pink Birthday Cake */}
+        <div style={{
+          position: 'absolute',
+          top: '38%',
+          left: '50%',
+          width: 140,
+          height: 140,
+          animation: 'orbitCake 12s linear infinite',
+          pointerEvents: 'none',
+        }}>
+          <svg viewBox="0 0 100 100" style={{ width: '100%', height: '100%' }}>
+            {/* Cake Base Shadow */}
+            <ellipse cx="50" cy="85" rx="40" ry="10" fill="rgba(0,0,0,0.12)" />
+            
+            {/* Stand */}
+            <path d="M 35 80 Q 50 85 65 80 L 60 90 Q 50 93 40 90 Z" fill="#fce4ea" stroke="#f4879a" strokeWidth="1" />
+            <ellipse cx="50" cy="80" rx="30" ry="8" fill="#fff" stroke="#f4879a" strokeWidth="1" />
 
-      {/* ── DESK OBJECTS ── all pinned to bottom */ }
+            {/* Bottom Cake Layer */}
+            <path d="M 25 55 L 25 75 Q 50 83 75 75 L 75 55 Z" fill="#ff8da1" stroke="#e05b70" strokeWidth="1" />
+            <ellipse cx="50" cy="55" rx="25" ry="8" fill="#ffb3c1" stroke="#e05b70" strokeWidth="1" />
+            <path d="M 25 55 Q 30 63 35 55 Q 40 65 45 55 Q 50 61 55 55 Q 60 66 65 55 Q 70 61 75 55" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" opacity="0.9" />
 
-  {/* Camera */ }
-  <svg style={{ position: 'absolute', bottom: '4%', left: '3%', width: 'clamp(100px,11vw,160px)', zIndex: 20 }} viewBox="0 0 130 115">
+            {/* Top Cake Layer */}
+            <path d="M 32 35 L 32 50 Q 50 56 68 50 L 68 35 Z" fill="#ff5e7e" stroke="#c03b50" strokeWidth="1" />
+            <ellipse cx="50" cy="35" rx="18" ry="6" fill="#ff8da1" stroke="#c03b50" strokeWidth="1" />
+            <path d="M 32 35 Q 37 41 42 35 Q 47 43 52 35 Q 57 40 62 35 Q 65 41 68 35" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" opacity="0.9" />
+
+            {/* Candle */}
+            <rect x="49" y="17" width="2" height="12" fill="#ffeb3b" rx="0.5" />
+            <path d="M 50 8 Q 52 13 50 16 Q 48 13 50 8" fill="#ff9800" />
+            <path d="M 50 10 Q 51 13 50 15 Q 49 13 50 10" fill="#ffeb3b" />
+          </svg>
+        </div>
+
+        {/* Center text */}
+        <div style={{
+          position: 'relative',
+          textAlign: 'center',
+          zIndex: 10,
+        }}>
+          <h1 style={{ fontFamily: 'Caveat, cursive', fontSize: 'clamp(64px,8vw,96px)', fontWeight: 700, color: '#1e1610', lineHeight: 1.1, marginBottom: 16 }}>
+            Happy Birthday Madam Tanisha!
+          </h1>
+          <p style={{ fontFamily: 'DM Sans, sans-serif', fontSize: 18, color: '#5a4a38', lineHeight: 1.6, marginBottom: 32 }}>
+            A little corner of the internet<br />made especially for you.
+          </p>
+          <button className="btn-primary" onClick={onNext} style={{ fontSize: 17, padding: '16px 44px' }}>
+            Enter Your Birthday Space ✨
+          </button>
+        </div>
+      </div>
+
+      {/* ── DESK OBJECTS ── all pinned to bottom */}
+
+  {/* Camera */}
+  <svg
+    onClick={() => triggerBubble("wo camera camera kya jisme ham dono ki pics na capture ho.. hahaha! 📸", { left: "8%", bottom: "calc(4% + 125px)" })}
+    style={{
+      position: 'absolute', bottom: '4%', left: '3%', width: 'clamp(100px,11vw,160px)', zIndex: 20,
+      cursor: 'pointer', transition: 'all 0.2s ease-in-out'
+    }}
+    onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.05) translateY(-5px)'; e.currentTarget.style.filter = 'drop-shadow(0 8px 16px rgba(0,0,0,0.15))'; }}
+    onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1) translateY(0)'; e.currentTarget.style.filter = 'none'; }}
+    viewBox="0 0 130 115"
+  >
     <defs>
       <linearGradient id="camgrad" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stopColor="#fff" stopOpacity=".18" />
@@ -172,8 +266,17 @@ export default function LandingPage({ onNext }: Props) {
     <text x="65" y="101" textAnchor="middle" fontSize="8" fontFamily="sans-serif" fill="#c06078" fontWeight="600">instax mini</text>
   </svg>
 
-  {/* Plant */ }
-  <svg style={{ position: 'absolute', bottom: '4%', left: 'clamp(160px,16%,240px)', width: 'clamp(70px,7vw,100px)', zIndex: 20 }} viewBox="0 0 80 110">
+  {/* Plant */}
+  <svg
+    onClick={() => triggerBubble("I grow happy thoughts because of you, Tanisha! 🌱", { left: "20%", bottom: "calc(4% + 120px)" })}
+    style={{
+      position: 'absolute', bottom: '4%', left: 'clamp(160px,16%,240px)', width: 'clamp(70px,7vw,100px)', zIndex: 20,
+      cursor: 'pointer', transition: 'all 0.2s ease-in-out'
+    }}
+    onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.05) translateY(-5px)'; e.currentTarget.style.filter = 'drop-shadow(0 8px 16px rgba(0,0,0,0.15))'; }}
+    onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1) translateY(0)'; e.currentTarget.style.filter = 'none'; }}
+    viewBox="0 0 80 110"
+  >
     <polygon points="14,70 66,70 58,105 22,105" fill="#c8956a" />
     <rect x="10" y="64" width="60" height="10" rx="4" fill="#b07848" />
     <ellipse cx="40" cy="70" rx="26" ry="6" fill="#8a5c38" />
@@ -184,20 +287,45 @@ export default function LandingPage({ onNext }: Props) {
     <path d="M40,38 Q62,24 68,4 Q52,18 40,34" fill="#52a848" />
   </svg>
 
-  {/* Candle */ }
-  <svg style={{ position: 'absolute', bottom: 'calc(36% + 16px)', left: 'clamp(260px,26%,360px)', zIndex: 20, width: 28, height: 68 }} viewBox="0 0 22 55">
-    <g style={{ animation: 'flicker 1.4s ease-in-out infinite alternate', transformOrigin: '11px 12px' }}>
-      <path d="M11,2 Q16,8 14,14 Q12,18 11,16 Q10,18 8,14 Q6,8 11,2Z" fill="#f9c030" />
-      <path d="M11,5 Q14,10 12.5,14 Q11.5,16 11,15 Q10.5,16 9.5,14 Q8,10 11,5Z" fill="#fff0a0" opacity=".7" />
-    </g>
+  {/* Candle */}
+  <svg
+    onClick={() => {
+      const isLit = !candleLit;
+      setCandleLit(isLit);
+      triggerBubble(isLit ? "Candle lit again! Make a wish! 🕯️✨" : "Blow it and make a secret wish... oops, you blew it! 🕯️✨", { left: "clamp(260px,26%,360px)", bottom: "calc(36% + 120px)" });
+    }}
+    style={{
+      position: 'absolute', bottom: 'calc(36% - 2px)', left: 'clamp(260px,26%,360px)', zIndex: 20,
+      width: 48, height: 110, cursor: 'pointer', transition: 'all 0.2s ease-in-out',
+      filter: candleLit ? 'drop-shadow(0 0 14px rgba(249, 192, 48, 0.65))' : 'none'
+    }}
+    onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.05)'; }}
+    onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1)'; }}
+    viewBox="0 0 22 55"
+  >
+    {candleLit && (
+      <g style={{ animation: 'flicker 1.4s ease-in-out infinite alternate', transformOrigin: '11px 12px' }}>
+        <path d="M11,2 Q16,8 14,14 Q12,18 11,16 Q10,18 8,14 Q6,8 11,2Z" fill="#f9c030" />
+        <path d="M11,5 Q14,10 12.5,14 Q11.5,16 11,15 Q10.5,16 9.5,14 Q8,10 11,5Z" fill="#fff0a0" opacity=".7" />
+      </g>
+    )}
     <line x1="11" y1="16" x2="11" y2="22" stroke="#5a3010" strokeWidth="1.5" strokeLinecap="round" />
-    <rect x="4" y="22" width="14" height="30" rx="3" fill="#fef0d0" />
-    <rect x="4" y="22" width="14" height="6" rx="3" fill="#f8e0b8" />
-    <path d="M8,26 Q6,32 7,38" fill="none" stroke="#fce8c0" strokeWidth="2" strokeLinecap="round" />
+    <rect x="3" y="22" width="16" height="30" rx="3" fill="#ffb7d5" stroke="#f4879a" strokeWidth="1" />
+    <rect x="3" y="22" width="16" height="6" rx="3" fill="#f4879a" />
+    <path d="M8,26 Q6,32 7,38" fill="none" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" />
   </svg>
 
-  {/* Polaroid photos */ }
-  <svg style={{ position: 'absolute', bottom: '4%', left: 'clamp(280px,29%,420px)', zIndex: 19, width: 'clamp(120px,14vw,200px)' }} viewBox="0 0 150 90">
+  {/* Polaroid photos */}
+  <svg
+    onClick={() => triggerBubble("hard luck yaa! wish we cud have clicked pics n.. 🥺📸", { left: "36%", bottom: "calc(4% + 105px)" })}
+    style={{
+      position: 'absolute', bottom: '4%', left: 'clamp(280px,29%,420px)', zIndex: 19,
+      width: 'clamp(120px,14vw,200px)', cursor: 'pointer', transition: 'all 0.2s ease-in-out'
+    }}
+    onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.05) rotate(-2deg)'; e.currentTarget.style.filter = 'drop-shadow(0 8px 16px rgba(0,0,0,0.15))'; }}
+    onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1) rotate(0deg)'; e.currentTarget.style.filter = 'none'; }}
+    viewBox="0 0 150 90"
+  >
     <defs>
       <filter id="pshadow" x="-10%" y="-10%" width="130%" height="130%">
         <feDropShadow dx="1" dy="2" stdDeviation="3" floodOpacity=".15" />
@@ -219,8 +347,17 @@ export default function LandingPage({ onNext }: Props) {
     </g>
   </svg>
 
-  {/* Notebook */ }
-  <svg style={{ position: 'absolute', bottom: '4%', right: 'clamp(180px,18%,260px)', width: 'clamp(130px,14vw,200px)', zIndex: 20 }} viewBox="0 0 160 95">
+  {/* Notebook */}
+  <svg
+    onClick={() => triggerBubble("Write your own story, Tanisha Chauhan. It's a beautiful one 📖✍️", { right: "18%", bottom: "calc(4% + 105px)" })}
+    style={{
+      position: 'absolute', bottom: '4%', right: 'clamp(180px,18%,260px)', width: 'clamp(130px,14vw,200px)', zIndex: 20,
+      cursor: 'pointer', transition: 'all 0.2s ease-in-out'
+    }}
+    onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.05) translateY(-5px)'; e.currentTarget.style.filter = 'drop-shadow(0 8px 16px rgba(0,0,0,0.15))'; }}
+    onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1) translateY(0)'; e.currentTarget.style.filter = 'none'; }}
+    viewBox="0 0 160 95"
+  >
     <rect x="0" y="5" width="148" height="88" rx="4" fill="#f0e4d0" />
     <rect x="0" y="5" width="16" height="88" rx="4" fill="#c8a870" />
     <rect x="148" y="8" width="6" height="82" rx="2" fill="#e8dcc8" />
@@ -232,8 +369,17 @@ export default function LandingPage({ onNext }: Props) {
     </g>
   </svg>
 
-  {/* Mug */ }
-  <svg style={{ position: 'absolute', bottom: '4%', right: '3%', width: 'clamp(80px,9vw,120px)', zIndex: 20 }} viewBox="0 0 90 105">
+  {/* Mug */}
+  <svg
+    onClick={() => triggerBubble("Warm tea, warm hugs. Happy Birthday! ☕", { right: "5%", bottom: "calc(4% + 115px)" })}
+    style={{
+      position: 'absolute', bottom: '4%', right: '3%', width: 'clamp(80px,9vw,120px)', zIndex: 20,
+      cursor: 'pointer', transition: 'all 0.2s ease-in-out'
+    }}
+    onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.05) rotate(5deg)'; e.currentTarget.style.filter = 'drop-shadow(0 8px 16px rgba(0,0,0,0.15))'; }}
+    onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1) rotate(0deg)'; e.currentTarget.style.filter = 'none'; }}
+    viewBox="0 0 90 105"
+  >
     <path d="M28,18 Q24,10 28,4" fill="none" stroke="#c8a888" strokeWidth="2.5" strokeLinecap="round"
       style={{ animation: 'steam 2s 0s ease-in-out infinite', transformOrigin: '28px 11px' }} />
     <path d="M44,14 Q40,6 44,0" fill="none" stroke="#c8a888" strokeWidth="2.5" strokeLinecap="round"
@@ -249,7 +395,8 @@ export default function LandingPage({ onNext }: Props) {
     <path d="M45,60 C45,56 40,52 36,56 C32,60 36,68 45,74 C54,68 58,60 54,56 C50,52 45,56 45,60Z" fill="#f4879a" opacity=".85" />
     <path d="M10,28 Q8,90 14,95 L28,95 L28,28 Z" fill="rgba(255,255,255,.12)" />
   </svg>
-  {/* Dim Overlay */ }
+
+  {/* Dim Overlay */}
   <div style={{
     position: 'absolute', inset: 0,
     background: 'rgba(26, 16, 37, 0.4)',
@@ -259,44 +406,86 @@ export default function LandingPage({ onNext }: Props) {
     zIndex: 25, pointerEvents: lightsOn ? 'none' : 'auto'
   }} />
 
-  {/* Helpful Messages */ }
-  {
-    showTurnOnMessage && !lightsOn && (
-      <div style={{
-        position: 'absolute', top: 130, left: '50%', transform: 'translateX(-50%)',
-        background: 'rgba(20, 10, 30, 0.85)', backdropFilter: 'blur(12px)',
-        WebkitBackdropFilter: 'blur(12px)',
-        padding: '14px 28px', borderRadius: 30,
-        boxShadow: '0 8px 32px rgba(0,0,0,0.3)', zIndex: 40,
-        border: '1px solid rgba(255,255,255,0.1)',
-        fontFamily: 'DM Sans, sans-serif', fontSize: 16, fontWeight: 500, color: '#fce4ea',
-        animation: 'pop 0.5s ease forwards', pointerEvents: 'none',
-        display: 'flex', alignItems: 'center', gap: '10px'
-      }}>
-        <span style={{ fontSize: 20 }}>🙄</span>
-        Tanisha, you need to turn on the light ..
-      </div>
-    )
-  }
+  {/* Helpful Messages */}
+  {showTurnOnMessage && !lightsOn && (
+    <div style={{
+      position: 'absolute', top: 130, left: '50%', transform: 'translateX(-50%)',
+      background: 'rgba(20, 10, 30, 0.85)', backdropFilter: 'blur(12px)',
+      WebkitBackdropFilter: 'blur(12px)',
+      padding: '14px 28px', borderRadius: 30,
+      boxShadow: '0 8px 32px rgba(0,0,0,0.3)', zIndex: 40,
+      border: '1px solid rgba(255,255,255,0.1)',
+      fontFamily: 'DM Sans, sans-serif', fontSize: 16, fontWeight: 500, color: '#fce4ea',
+      animation: 'pop 0.5s ease forwards', pointerEvents: 'none',
+      display: 'flex', alignItems: 'center', gap: '10px'
+    }}>
+      <span style={{ fontSize: 20 }}>🙄</span>
+      Tanisha, you need to turn on the light ..
+    </div>
+  )}
 
-  {
-    showBillMessage && isHoveringLights && (
+  {showBillMessage && isHoveringLights && (
+    <div style={{
+      position: 'absolute', top: 130, left: '50%', transform: 'translateX(-50%)',
+      background: 'rgba(255, 60, 100, 0.9)', backdropFilter: 'blur(12px)',
+      WebkitBackdropFilter: 'blur(12px)',
+      padding: '14px 28px', borderRadius: 30,
+      boxShadow: '0 8px 32px rgba(255,60,100,0.4)', zIndex: 40,
+      border: '1px solid rgba(255,255,255,0.2)',
+      fontFamily: 'DM Sans, sans-serif', fontSize: 16, fontWeight: 600, color: '#fff',
+      animation: 'pop 0.5s ease forwards', pointerEvents: 'none',
+      display: 'flex', alignItems: 'center', gap: '10px'
+    }}>
+      <span style={{ fontSize: 20 }}>💸</span>
+      Tanisha, bijli ka bill kon bharega ??? Tanisha you need to turn off the light
+    </div>
+  )}
+
+  {/* Interactive Custom Speech Bubble */}
+  {bubble && (
+    <div style={{
+      position: 'absolute',
+      ...(bubble.left ? { left: bubble.left, transform: 'translateX(-50%)' } : { right: bubble.right, transform: 'translateX(50%)' }),
+      bottom: bubble.bottom,
+      background: '#fff',
+      border: '3px solid #1e1610',
+      borderRadius: '16px',
+      padding: '12px 18px',
+      width: '260px',
+      zIndex: 100,
+      boxShadow: '0 8px 24px rgba(0,0,0,0.15)',
+      fontFamily: 'Caveat, cursive',
+      fontSize: '20px',
+      fontWeight: 'bold',
+      color: '#1e1610',
+      animation: 'pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+    }}>
+      {bubble.text}
+      {/* Arrow pointing down */}
       <div style={{
-        position: 'absolute', top: 130, left: '50%', transform: 'translateX(-50%)',
-        background: 'rgba(255, 60, 100, 0.9)', backdropFilter: 'blur(12px)',
-        WebkitBackdropFilter: 'blur(12px)',
-        padding: '14px 28px', borderRadius: 30,
-        boxShadow: '0 8px 32px rgba(255,60,100,0.4)', zIndex: 40,
-        border: '1px solid rgba(255,255,255,0.2)',
-        fontFamily: 'DM Sans, sans-serif', fontSize: 16, fontWeight: 600, color: '#fff',
-        animation: 'pop 0.5s ease forwards', pointerEvents: 'none',
-        display: 'flex', alignItems: 'center', gap: '10px'
-      }}>
-        <span style={{ fontSize: 20 }}>💸</span>
-        Tanisha, bijli ka bill kon bharega ??? Tanisha you need to turn off the light
-      </div>
-    )
-  }
+        position: 'absolute',
+        bottom: '-12px',
+        left: '50%',
+        transform: 'translateX(-50%)',
+        width: '0',
+        height: '0',
+        borderLeft: '10px solid transparent',
+        borderRight: '10px solid transparent',
+        borderTop: '12px solid #1e1610',
+      }} />
+      <div style={{
+        position: 'absolute',
+        bottom: '-8px',
+        left: '50%',
+        transform: 'translateX(-50%)',
+        width: '0',
+        height: '0',
+        borderLeft: '8px solid transparent',
+        borderRight: '8px solid transparent',
+        borderTop: '10px solid #fff',
+      }} />
+    </div>
+  )}
     </div >
   )
 }
