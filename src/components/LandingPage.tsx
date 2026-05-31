@@ -9,10 +9,13 @@ export default function LandingPage({ onNext }: Props) {
   const [isHoveringLights, setIsHoveringLights] = useState(false)
   const [showTurnOnMessage, setShowTurnOnMessage] = useState(false)
   const [showBillMessage, setShowBillMessage] = useState(false)
-  const [bubble, setBubble] = useState<{ text: string; left?: string; right?: string; bottom: string } | null>(null)
+  const [bubble, setBubble] = useState<{ text: string; x: number; y: number } | null>(null)
 
-  const triggerBubble = (text: string, pos: { left?: string; right?: string; bottom: string }) => {
-    setBubble({ text, ...pos })
+  const triggerBubble = (text: string, e: React.MouseEvent) => {
+    const rect = (e.currentTarget as HTMLElement).closest('.card')?.getBoundingClientRect()
+    const x = e.clientX - (rect?.left ?? 0)
+    const y = e.clientY - (rect?.top ?? 0)
+    setBubble({ text, x, y })
   }
 
   useEffect(() => {
@@ -224,13 +227,13 @@ export default function LandingPage({ onNext }: Props) {
       {/* 3D Spinning Cake centered behind text */}
       <div style={{
         position: 'absolute',
-        top: '3%',
+        top: '-2%',
         left: '50%',
         transform: 'translateX(-50%)',
-        width: 280,
-        height: 280,
+        width: 360,
+        height: 360,
         zIndex: 5,
-        perspective: '900px',
+        perspective: '1100px',
         pointerEvents: 'none',
         animation: 'cakeFloat 5s ease-in-out infinite',
       }}>
@@ -426,7 +429,7 @@ export default function LandingPage({ onNext }: Props) {
 
   {/* Camera */}
   <svg
-    onClick={() => triggerBubble("wo camera camera kya jisme ham dono ki pics na capture ho.. hahaha! 📸", { left: "8%", bottom: "calc(4% + 125px)" })}
+    onClick={(e) => triggerBubble("wo camera camera kya jisme ham dono ki pics na capture ho.. hahaha! 📸", e)}
     style={{
       position: 'absolute', bottom: '4%', left: '3%', width: 'clamp(100px,11vw,160px)', zIndex: 20,
       cursor: 'pointer', transition: 'all 0.2s ease-in-out'
@@ -461,7 +464,7 @@ export default function LandingPage({ onNext }: Props) {
 
   {/* Flowers Pot */}
   <svg
-    onClick={() => triggerBubble("sooocha ki tumko flowers pasand honge too y elo virtual phoolll... mhm! 🌸", { left: "20%", bottom: "calc(4% + 120px)" })}
+    onClick={(e) => triggerBubble("sooocha ki tumko flowers pasand honge too y elo virtual phoolll... mhm! 🌸", e)}
     style={{
       position: 'absolute', bottom: '4%', left: 'clamp(160px,16%,240px)', width: 'clamp(85px,9vw,120px)', zIndex: 20,
       cursor: 'pointer', transition: 'all 0.2s ease-in-out'
@@ -530,7 +533,7 @@ export default function LandingPage({ onNext }: Props) {
 
   {/* Polaroid photos */}
   <svg
-    onClick={() => triggerBubble("hard luck yaa! wish we cud have clicked pics n.. 🥺📸", { left: "36%", bottom: "calc(4% + 105px)" })}
+    onClick={(e) => triggerBubble("hard luck yaa! wish we cud have clicked pics n.. 🥺📸", e)}
     style={{
       position: 'absolute', bottom: '4%', left: 'clamp(280px,29%,420px)', zIndex: 19,
       width: 'clamp(120px,14vw,200px)', cursor: 'pointer', transition: 'all 0.2s ease-in-out'
@@ -562,7 +565,7 @@ export default function LandingPage({ onNext }: Props) {
 
   {/* Notebook */}
   <svg
-    onClick={() => triggerBubble("Write your own story, Tanisha Chauhan. It's a beautiful one 📖✍️", { right: "18%", bottom: "calc(4% + 105px)" })}
+    onClick={(e) => triggerBubble("Write your own story, Tanisha Chauhan. It's a beautiful one 📖✍️", e)}
     style={{
       position: 'absolute', bottom: '4%', right: 'clamp(180px,18%,260px)', width: 'clamp(130px,14vw,200px)', zIndex: 20,
       cursor: 'pointer', transition: 'all 0.2s ease-in-out'
@@ -584,7 +587,7 @@ export default function LandingPage({ onNext }: Props) {
 
   {/* Mug */}
   <svg
-    onClick={() => triggerBubble("Warm tea, warm hugs. Happy Birthday! ☕", { right: "5%", bottom: "calc(4% + 115px)" })}
+    onClick={(e) => triggerBubble("Warm tea, warm hugs. Happy Birthday! ☕", e)}
     style={{
       position: 'absolute', bottom: '4%', right: '3%', width: 'clamp(80px,9vw,120px)', zIndex: 20,
       cursor: 'pointer', transition: 'all 0.2s ease-in-out'
@@ -654,45 +657,45 @@ export default function LandingPage({ onNext }: Props) {
     </div>
   )}
 
-  {/* Interactive Custom Speech Bubble */}
+  {/* Interactive Custom Speech Bubble — appears exactly at click point */}
   {bubble && (
     <div style={{
       position: 'absolute',
-      ...(bubble.left ? { left: bubble.left, transform: 'translateX(-50%)' } : { right: bubble.right, transform: 'translateX(50%)' }),
-      bottom: bubble.bottom,
+      left: bubble.x,
+      top: bubble.y - 80,
+      transform: 'translateX(-50%)',
       background: '#fff',
       border: '3px solid #1e1610',
       borderRadius: '16px',
       padding: '12px 18px',
       width: '260px',
       zIndex: 100,
-      boxShadow: '0 8px 24px rgba(0,0,0,0.15)',
+      boxShadow: '0 8px 24px rgba(0,0,0,0.18)',
       fontFamily: 'Caveat, cursive',
       fontSize: '20px',
       fontWeight: 'bold',
       color: '#1e1610',
       animation: 'pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+      pointerEvents: 'none',
     }}>
       {bubble.text}
-      {/* Arrow pointing down */}
+      {/* Tail pointing down toward click point */}
       <div style={{
         position: 'absolute',
-        bottom: '-12px',
+        bottom: '-13px',
         left: '50%',
         transform: 'translateX(-50%)',
-        width: '0',
-        height: '0',
-        borderLeft: '10px solid transparent',
-        borderRight: '10px solid transparent',
-        borderTop: '12px solid #1e1610',
+        width: 0, height: 0,
+        borderLeft: '11px solid transparent',
+        borderRight: '11px solid transparent',
+        borderTop: '13px solid #1e1610',
       }} />
       <div style={{
         position: 'absolute',
         bottom: '-8px',
         left: '50%',
         transform: 'translateX(-50%)',
-        width: '0',
-        height: '0',
+        width: 0, height: 0,
         borderLeft: '8px solid transparent',
         borderRight: '8px solid transparent',
         borderTop: '10px solid #fff',
