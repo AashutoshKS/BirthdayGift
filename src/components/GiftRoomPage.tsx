@@ -4,12 +4,12 @@ import { useState } from 'react'
 interface Props { onNext: () => void; onPrev: () => void }
 
 const gifts = [
-  { id: 'laptop', top: '48%', left: '65%', emoji: '💻', msg: 'pagal ho ky alaptop thodi dunga gift meh!' },
-  { id: 'bookshelf', top: '22%', left: '90%', emoji: '📚', msg: 'haan koi acha book de skta..' },
-  { id: 'lamp', top: '55%', left: '40%', emoji: '💡', msg: 'lamp ka kya krogi dimag ki batti waise hi bujhi rhegi..' },
+  { id: 'laptop', top: '65%', left: '48%', emoji: '💻', msg: 'pagal ho ky alaptop thodi dunga gift meh!' },
+  { id: 'bookshelf', top: '40%', left: '90%', emoji: '📚', msg: 'haan koi acha book de skta..' },
+  { id: 'lamp', top: '62%', left: '36%', emoji: '💡', msg: 'lamp ka kya krogi dimag ki batti waise hi bujhi rhegi..' },
   { id: 'window', top: '35%', left: '10%', emoji: '🪟', msg: 'yha se kudne ka iraada hai kya..' },
-  { id: 'teddy', top: '72%', left: '25%', emoji: '🧸', msg: 'yaawr teddy to bcche lete hai.. aap bcche ho kya??' },
-  { id: 'giftbox', top: '80%', left: '92%', emoji: '🎁', msg: 'ye surprise haii.. milo to deta hu!' },
+  { id: 'teddy', top: '75%', left: '23%', emoji: '🧸', msg: 'yaawr teddy to bcche lete hai.. aap bcche ho kya??' },
+  { id: 'giftbox', top: '85%', left: '88%', emoji: '🎁', msg: 'ye surprise haii.. milo to deta hu!' },
 ]
 
 export default function GiftRoomPage({ onNext, onPrev }: Props) {
@@ -31,11 +31,11 @@ export default function GiftRoomPage({ onNext, onPrev }: Props) {
       minHeight: '100vh'
     }}>
       {/* Title Overlay */}
-      <div style={{ position: 'absolute', top: 30, left: 0, right: 0, textAlign: 'center', zIndex: 10 }}>
-        <h2 style={{ fontFamily: 'Caveat, cursive', fontSize: 54, color: '#32283e', margin: 0, textShadow: '0 2px 10px rgba(255,255,255,0.9), 0 0 20px rgba(255,255,255,1)' }}>
+      <div style={{ position: 'absolute', top: 40, left: 0, right: 0, textAlign: 'center', zIndex: 10 }}>
+        <h2 style={{ fontFamily: 'Caveat, cursive', fontSize: 64, color: '#32283e', margin: 0, textShadow: '0 2px 10px rgba(255,255,255,1), 0 0 30px rgba(255,255,255,1)' }}>
           Gift Room 🎁
         </h2>
-        <p style={{ fontSize: 18, color: '#4a3a28', fontWeight: 600, marginTop: 8, textShadow: '0 2px 5px rgba(255,255,255,0.9)' }}>
+        <p style={{ fontFamily: 'DM Sans, sans-serif', fontSize: 20, color: '#4a3a28', fontWeight: 600, marginTop: 12, textShadow: '0 2px 5px rgba(255,255,255,1)' }}>
           Click on anything to see your surprise!
         </p>
       </div>
@@ -45,15 +45,15 @@ export default function GiftRoomPage({ onNext, onPrev }: Props) {
         <button key={i} onClick={() => toggle(i)} style={{
           position: 'absolute', left: g.left, top: g.top,
           transform: `translate(-50%, -50%) ${active === i ? 'scale(1.15)' : 'scale(1)'}`,
-          background: opened.has(i) ? 'rgba(255,255,255,0.95)' : 'rgba(255,255,255,0.85)',
-          border: `3px solid ${opened.has(i) ? '#b886ee' : '#e6dbfb'}`,
+          background: '#ffffff',
+          border: `2px solid #d4c5f9`,
           borderRadius: '50%', width: 56, height: 56,
-          fontSize: 26, cursor: 'pointer', zIndex: 15,
+          fontSize: opened.has(i) ? 30 : 28, cursor: 'pointer', zIndex: 15,
           color: '#b886ee',
-          fontWeight: 'bold',
-          boxShadow: opened.has(i) ? '0 0 20px rgba(184,134,238,0.6)' : '0 4px 16px rgba(0,0,0,.2)',
+          fontWeight: 400,
+          boxShadow: '0 4px 12px rgba(184, 134, 238, 0.4), 0 0 10px rgba(255, 255, 255, 0.8)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
-          transition: 'all 0.25s ease',
+          transition: 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
         }}>
           {opened.has(i) ? g.emoji : '+'}
         </button>
@@ -62,15 +62,20 @@ export default function GiftRoomPage({ onNext, onPrev }: Props) {
       {/* Message popup */}
       {active !== null && (
         <div style={{
-          position: 'absolute', bottom: 120, left: '50%', transform: 'translateX(-50%)',
-          background: 'rgba(255,255,255,0.95)', borderRadius: 24, padding: '24px 36px',
-          boxShadow: '0 12px 40px rgba(0,0,0,.25)', zIndex: 30,
-          maxWidth: 450, width: '90%', textAlign: 'center',
-          border: '2px solid #e6dbfb',
-          animation: 'pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+          position: 'absolute', bottom: 120, left: '50%', transform: 'translateX(-50%) rotate(-2deg)',
+          background: '#fffbf0', borderRadius: 8, padding: '30px 40px',
+          boxShadow: '4px 12px 40px rgba(0,0,0,.2)', zIndex: 30,
+          maxWidth: 480, width: '90%', textAlign: 'center',
+          animation: 'pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
         }}>
-          <div style={{ fontSize: 48, marginBottom: 12 }}>{gifts[active].emoji}</div>
-          <p style={{ fontFamily: 'Caveat, cursive', fontSize: 32, color: '#32283e', lineHeight: 1.3, margin: 0 }}>
+          {/* Tape */}
+          <div style={{ 
+            position: 'absolute', top: -16, left: '50%', transform: 'translateX(-50%) rotate(3deg)', 
+            width: 140, height: 38, background: 'rgba(184, 134, 238, 0.85)', 
+            boxShadow: '2px 4px 8px rgba(0,0,0,0.1)', borderRadius: 2
+          }} />
+          <div style={{ fontSize: 54, marginBottom: 16 }}>{gifts[active].emoji}</div>
+          <p style={{ fontFamily: 'Caveat, cursive', fontSize: 36, color: '#32283e', lineHeight: 1.4, margin: 0 }}>
             {gifts[active].msg}
           </p>
         </div>
