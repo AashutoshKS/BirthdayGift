@@ -434,7 +434,7 @@ export default function LandingPage({ onNext }: Props) {
   {/* Mug */}
   <svg
     className="floating-item"
-    onClick={(e) => triggerBubble("Warm tea, warm hugs. Happy Birthday! ☕", e)}
+    onClick={(e) => triggerBubble("we shd try ek baar.. saath me coffee pine ka.. kya kehti ho?? ☕", e)}
     style={{
       position: 'absolute', bottom: '20%', right: '12%', width: 'clamp(70px,8vw,100px)', zIndex: 20,
       cursor: 'pointer', transition: 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)'
