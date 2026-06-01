@@ -31,7 +31,9 @@ const CloudFluff = ({ bottom, left, right, size, opacity = 1, delay = 0 }: any) 
 }
 
 export default function FinalSurprisePage({ onNext, onPrev }: Props) {
+  const containerRef = useRef<HTMLDivElement>(null)
   const cardRef = useRef<HTMLDivElement>(null)
+  const lightsRef = useRef<SVGSVGElement>(null)
 
   // Generate deterministic but random-looking glitter positions
   const glitter = useMemo(() => Array.from({ length: 45 }, (_, i) => ({
@@ -47,23 +49,68 @@ export default function FinalSurprisePage({ onNext, onPrev }: Props) {
   useEffect(() => {
     // Float the letter card in smoothly
     gsap.fromTo(cardRef.current, 
-      { y: 40, opacity: 0, rotateZ: -5 }, 
-      { y: 0, opacity: 1, rotateZ: -2, duration: 1.5, ease: 'back.out(1.2)' }
+      { y: 50, opacity: 0, rotateZ: -5, scale: 0.9 }, 
+      { y: 0, opacity: 1, rotateZ: -2, scale: 1, duration: 1.5, ease: 'back.out(1.2)' }
     )
     
-    // Gentle continuous hover
+    // Gentle continuous hover for the card
     gsap.to(cardRef.current, {
       y: '+=8',
-      rotation: '+=0.5',
-      duration: 4,
+      duration: 3,
       yoyo: true,
       repeat: -1,
       ease: 'sine.inOut'
     })
+
+    // Swinging Fairy Lights
+    gsap.fromTo(lightsRef.current,
+      { rotateZ: -0.5, transformOrigin: 'top center' },
+      { rotateZ: 0.5, duration: 4, yoyo: true, repeat: -1, ease: 'sine.inOut' }
+    )
+
+    // Pulsating Glowing Bulbs
+    gsap.to('.bulb-glow', {
+      opacity: 0.45,
+      scale: 1.2,
+      duration: 1.5,
+      stagger: { each: 0.3, yoyo: true, repeat: -1 },
+      ease: 'sine.inOut',
+      transformOrigin: 'center center'
+    })
+
+    // 3D Parallax Mouse Tracking
+    const handleMouseMove = (e: MouseEvent) => {
+      if (!containerRef.current) return
+      const { clientX, clientY } = e
+      const { innerWidth, innerHeight } = window
+      
+      const xPos = (clientX / innerWidth - 0.5) * 2 
+      const yPos = (clientY / innerHeight - 0.5) * 2
+
+      // Card 3D Tilt
+      gsap.to(cardRef.current, {
+        rotateY: xPos * 8,
+        rotateX: -yPos * 8,
+        duration: 1,
+        ease: 'power2.out',
+        transformPerspective: 1000
+      })
+
+      // Background Clouds Parallax Shift
+      gsap.to('.clouds-parallax', {
+        x: -xPos * 15,
+        y: -yPos * 10,
+        duration: 1.5,
+        ease: 'power2.out'
+      })
+    }
+
+    window.addEventListener('mousemove', handleMouseMove)
+    return () => window.removeEventListener('mousemove', handleMouseMove)
   }, [])
 
   return (
-    <div className="card" style={{ 
+    <div ref={containerRef} className="card" style={{ 
       position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh',
       background: 'radial-gradient(circle at 50% 30%, #763b87 0%, #522769 50%, #301444 100%)',
       overflow: 'hidden',
@@ -89,7 +136,7 @@ export default function FinalSurprisePage({ onNext, onPrev }: Props) {
       ))}
 
       {/* Fairy Lights SVG String */}
-      <svg style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '30vh', pointerEvents: 'none' }} preserveAspectRatio="none" viewBox="0 0 1000 150">
+      <svg ref={lightsRef} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '30vh', pointerEvents: 'none', zIndex: 1 }} preserveAspectRatio="none" viewBox="0 0 1000 150">
         {/* Wires */}
         <path d="M-50,20 Q150,110 350,30 Q550,120 750,40 Q900,110 1050,30" fill="none" stroke="rgba(255,240,180,0.3)" strokeWidth="1.5" />
         <path d="M-50,60 Q100,10 250,50 Q450,130 650,20 Q850,70 1050,50" fill="none" stroke="rgba(255,240,180,0.15)" strokeWidth="1" />
@@ -103,23 +150,26 @@ export default function FinalSurprisePage({ onNext, onPrev }: Props) {
           <g key={i}>
             <line x1={pos.x} y1={pos.y - 12} x2={pos.x} y2={pos.y} stroke="rgba(255,240,180,0.5)" strokeWidth="1.5" />
             <circle cx={pos.x} cy={pos.y} r="3" fill="#ffefa0" />
-            <circle cx={pos.x} cy={pos.y} r="12" fill="#ffefa0" opacity="0.35" filter="blur(4px)" />
+            <circle cx={pos.x} cy={pos.y} r="12" fill="#ffefa0" opacity="0.35" filter="blur(4px)" className="bulb-glow" style={{ transformBox: 'fill-box' }} />
             <circle cx={pos.x} cy={pos.y} r="28" fill="#ffefa0" opacity="0.15" filter="blur(8px)" />
           </g>
         ))}
       </svg>
 
-      {/* Clouds Bottom Left */}
-      <CloudFluff bottom={-80} left={-100} size={300} opacity={0.8} delay={0} />
-      <CloudFluff bottom={-20} left={100} size={180} opacity={0.7} delay={0.5} />
-      <CloudFluff bottom={40} left={-40} size={220} opacity={0.85} delay={1.2} />
-      <CloudFluff bottom={-50} left={220} size={150} opacity={0.6} delay={0.8} />
+      {/* Clouds Parallax Layer */}
+      <div className="clouds-parallax" style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 0 }}>
+        {/* Clouds Bottom Left */}
+        <CloudFluff bottom={-80} left={-100} size={300} opacity={0.8} delay={0} />
+        <CloudFluff bottom={-20} left={100} size={180} opacity={0.7} delay={0.5} />
+        <CloudFluff bottom={40} left={-40} size={220} opacity={0.85} delay={1.2} />
+        <CloudFluff bottom={-50} left={220} size={150} opacity={0.6} delay={0.8} />
 
-      {/* Clouds Bottom Right */}
-      <CloudFluff bottom={-100} right={-80} size={350} opacity={0.8} delay={0.2} />
-      <CloudFluff bottom={30} right={30} size={240} opacity={0.85} delay={1.5} />
-      <CloudFluff bottom={-30} right={180} size={170} opacity={0.7} delay={0.7} />
-      <CloudFluff bottom={-10} right={280} size={130} opacity={0.5} delay={1.1} />
+        {/* Clouds Bottom Right */}
+        <CloudFluff bottom={-100} right={-80} size={350} opacity={0.8} delay={0.2} />
+        <CloudFluff bottom={30} right={30} size={240} opacity={0.85} delay={1.5} />
+        <CloudFluff bottom={-30} right={180} size={170} opacity={0.7} delay={0.7} />
+        <CloudFluff bottom={-10} right={280} size={130} opacity={0.5} delay={1.1} />
+      </div>
 
       {/* The Paper Letter Card */}
       <div ref={cardRef} style={{
