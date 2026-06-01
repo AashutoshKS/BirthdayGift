@@ -1,84 +1,8 @@
 'use client'
 import { useState, useRef, useEffect, useMemo } from 'react'
 import gsap from 'gsap'
-import { Canvas, useFrame } from '@react-three/fiber'
-import { Html, Text } from '@react-three/drei'
-import { useSpring, animated } from '@react-spring/three'
-import * as THREE from 'three'
 
 interface Props { onNext: () => void; onPrev: () => void }
-
-// 3D Heart component
-function Heart3D({ position, scale, color, speed }: any) {
-  const meshRef = useRef<THREE.Mesh>(null)
-  
-  const shape = useMemo(() => {
-    const s = new THREE.Shape()
-    s.moveTo(0, 0.4)
-    s.bezierCurveTo(0, 0.4, -0.25, 0.85, -0.75, 0.85)
-    s.bezierCurveTo(-1.3, 0.85, -1.3, 0.15, -1.3, 0.15)
-    s.bezierCurveTo(-1.3, -0.45, -0.75, -1.0, 0, -1.5)
-    s.bezierCurveTo(0.75, -1.0, 1.3, -0.45, 1.3, 0.15)
-    s.bezierCurveTo(1.3, 0.15, 1.3, 0.85, 0.75, 0.85)
-    s.bezierCurveTo(0.25, 0.85, 0, 0.4, 0, 0.4)
-    return s
-  }, [])
-
-  useFrame((state) => {
-    if (meshRef.current) {
-      meshRef.current.rotation.y = state.clock.getElapsedTime() * speed * 0.4
-      meshRef.current.rotation.x = Math.sin(state.clock.getElapsedTime() * 0.5) * 0.1
-      meshRef.current.position.y = position[1] + Math.sin(state.clock.getElapsedTime() * speed + position[0]) * 0.15
-    }
-  })
-
-  return (
-    <mesh ref={meshRef} position={position} scale={scale}>
-      <extrudeGeometry args={[shape, { depth: 0.3, bevelEnabled: true, bevelSegments: 6, steps: 2, bevelSize: 0.1, bevelThickness: 0.1 }]} />
-      {/* Premium Glass/Metallic material */}
-      <meshPhysicalMaterial 
-        color={color} 
-        roughness={0.15} 
-        metalness={0.8}
-        clearcoat={1.0}
-        clearcoatRoughness={0.1}
-        reflectivity={1.0}
-      />
-    </mesh>
-  )
-}
-
-// 3D Star component
-function Star3D({ position, scale, color, speed }: any) {
-  const meshRef = useRef<THREE.Mesh>(null)
-
-  useFrame((state) => {
-    if (meshRef.current) {
-      meshRef.current.rotation.x = state.clock.getElapsedTime() * speed
-      meshRef.current.rotation.y = state.clock.getElapsedTime() * speed * 0.8
-      meshRef.current.position.y = position[1] + Math.cos(state.clock.getElapsedTime() * speed + position[2]) * 0.12
-    }
-  })
-
-  return (
-    <mesh ref={meshRef} position={position} scale={scale}>
-      <octahedronGeometry args={[0.5, 0]} />
-      <meshStandardMaterial color={color} roughness={0.2} metalness={0.8} />
-    </mesh>
-  )
-}
-
-// Camera Mouse Tilt controller
-function CameraTiltMouse() {
-  useFrame((state) => {
-    const targetX = state.pointer.x * 0.4
-    const targetY = state.pointer.y * 0.4
-    state.camera.position.x = THREE.MathUtils.lerp(state.camera.position.x, targetX, 0.05)
-    state.camera.position.y = THREE.MathUtils.lerp(state.camera.position.y, targetY, 0.05)
-    state.camera.lookAt(0, 0, 0)
-  })
-  return null
-}
 
 export default function FutureSelfPage({ onNext, onPrev }: Props) {
   const [opened, setOpened] = useState(false)
@@ -129,25 +53,24 @@ export default function FutureSelfPage({ onNext, onPrev }: Props) {
       id: i,
       x: Math.random() * 100,
       y: Math.random() * 100,
-      size: Math.random() * 14 + 10,
-      type: Math.random() > 0.6 ? '❤' : '✨',
-      color: Math.random() > 0.6 ? '#ff7b93' : '#ffd700',
-      opacity: Math.random() * 0.4 + 0.2
+      size: Math.random() * 10 + 8,
+      type: '❤',
+      color: Math.random() > 0.5 ? '#ff7b93' : '#fc8181',
+      opacity: Math.random() * 0.3 + 0.15
     }))
   }, [])
 
   const fallingItems = useMemo(() => {
-    const icons = ['❤', '✨', '🌸', '💌', '🎈']
-    const colors = ['#ff7b93', '#ffd700', '#f6ad55', '#fc8181', '#f687b3']
-    return Array.from({ length: 25 }).map((_, i) => ({
+    const colors = ['#ff7b93', '#f6ad55', '#fc8181', '#f687b3', '#feb2b2']
+    return Array.from({ length: 35 }).map((_, i) => ({
       id: i,
       left: `${Math.random() * 100}%`,
       delay: `${Math.random() * 8}s`,
-      duration: `${10 + Math.random() * 10}s`,
-      size: 14 + Math.random() * 16,
-      icon: icons[i % icons.length],
+      duration: `${8 + Math.random() * 8}s`,
+      size: 10 + Math.random() * 12,
+      icon: '❤',
       color: colors[i % colors.length],
-      opacity: 0.2 + Math.random() * 0.4
+      opacity: 0.25 + Math.random() * 0.35
     }))
   }, [])
 
@@ -324,41 +247,6 @@ export default function FutureSelfPage({ onNext, onPrev }: Props) {
         </div>
       ))}
 
-      {/* 3D WebGL Scene */}
-      <div style={{
-        position: 'absolute',
-        inset: 0,
-        zIndex: 2,
-      }}>
-        <Canvas 
-          shadows 
-          camera={{ position: [0, 0, 5.5], fov: 50 }} 
-          style={{ width: '100%', height: '100%', pointerEvents: 'auto' }}
-          onClick={(e) => spawnBurst(e.nativeEvent)}
-        >
-          <ambientLight intensity={0.7} />
-          <directionalLight 
-            castShadow 
-            position={[5, 8, 4]} 
-            intensity={1.2} 
-            shadow-mapSize={[1024, 1024]} 
-          />
-          <pointLight position={[-4, 5, -2]} intensity={0.5} color="#ffd1dc" />
-          
-          {/* Floating Hearts & Stars */}
-          <Heart3D position={[-3.5, 2.0, -1.0]} scale={0.3} color="#ff7b93" speed={1.2} />
-          <Heart3D position={[3.2, 1.8, -1.5]} scale={0.25} color="#e63946" speed={0.9} />
-          <Heart3D position={[-2.0, -1.5, -2.5]} scale={0.35} color="#d90429" speed={0.7} />
-          <Heart3D position={[2.5, -1.8, -2.0]} scale={0.22} color="#ff4d6d" speed={1.5} />
-          
-          <Star3D position={[-4.5, 0.5, -2]} scale={0.6} color="#ffd700" speed={1.0} />
-          <Star3D position={[4.2, 0.8, -1.5]} scale={0.5} color="#ffc6ff" speed={1.3} />
-          <Star3D position={[-3.2, -2.2, -1.8]} scale={0.7} color="#ffd700" speed={0.8} />
-          <Star3D position={[3.5, -2.0, -2.5]} scale={0.6} color="#e8c99a" speed={1.1} />
-
-          <CameraTiltMouse />
-        </Canvas>
-      </div>
 
       {/* Title — in flow, not absolute, so it never gets clipped */}
       <h2 style={{ 
@@ -597,11 +485,6 @@ export default function FutureSelfPage({ onNext, onPrev }: Props) {
           100% {
             transform: translate(var(--tx), var(--ty)) scale(0.1);
             opacity: 0;
-          }
-        }
-        @media (max-width: 900px) {
-          canvas {
-            display: none !important;
           }
         }
       `}</style>
