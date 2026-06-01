@@ -21,10 +21,13 @@ export default function Home() {
 
   useEffect(() => {
     setIsMounted(true)
+    // Always start at the countdown/gateway page by default when opening the site
+    /*
     const unlocked = localStorage.getItem('bday_unlocked') === 'true'
     if (unlocked) {
       setIsUnlocked(true)
     }
+    */
 
     // Initialize audio on client side ONCE
     const audio = new Audio('/rhtdm.mp3')

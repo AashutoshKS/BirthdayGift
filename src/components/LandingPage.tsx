@@ -835,37 +835,45 @@ export default function LandingPage({ onNext }: Props) {
   {/* Helpful Messages */}
   {showTurnOnMessage && !lightsOn && !showBillMessage && !isHoveringLights && (
     <div style={{
-      position: 'absolute', top: 130, left: '50%', transform: 'translateX(-50%)',
-      background: 'rgba(20, 10, 30, 0.85)', backdropFilter: 'blur(12px)',
-      WebkitBackdropFilter: 'blur(12px)',
-      padding: '14px 28px', borderRadius: 30,
-      boxShadow: '0 8px 32px rgba(0,0,0,0.3)', zIndex: 40,
-      border: '1px solid rgba(255,255,255,0.1)',
-      fontFamily: 'DM Sans, sans-serif', fontSize: 16, fontWeight: 500, color: '#fce4ea',
-      animation: 'pop 0.5s ease forwards', pointerEvents: 'none',
-      display: 'flex', alignItems: 'center', gap: '10px',
-      whiteSpace: 'nowrap', width: 'max-content', maxWidth: '90vw'
+      position: 'absolute', top: 130, left: 0, width: '100%',
+      display: 'flex', justifyContent: 'center', zIndex: 40, pointerEvents: 'none'
     }}>
-      <span style={{ fontSize: 20 }}>🙄</span>
-      Tanisha, you need to turn on the light ..
+      <div style={{
+        background: 'rgba(20, 10, 30, 0.85)', backdropFilter: 'blur(12px)',
+        WebkitBackdropFilter: 'blur(12px)',
+        padding: '14px 28px', borderRadius: 30,
+        boxShadow: '0 8px 32px rgba(0,0,0,0.3)',
+        border: '1px solid rgba(255,255,255,0.1)',
+        fontFamily: 'DM Sans, sans-serif', fontSize: 16, fontWeight: 500, color: '#fce4ea',
+        animation: 'pop 0.5s ease forwards',
+        display: 'flex', alignItems: 'center', gap: '10px',
+        whiteSpace: 'nowrap', maxWidth: '90vw'
+      }}>
+        <span style={{ fontSize: 20 }}>🙄</span>
+        Tanisha, you need to turn on the light ..
+      </div>
     </div>
   )}
 
   {showBillMessage && !isHoveringLights && (
     <div style={{
-      position: 'absolute', top: 130, left: '50%', transform: 'translateX(-50%)',
-      background: 'rgba(255, 60, 100, 0.9)', backdropFilter: 'blur(12px)',
-      WebkitBackdropFilter: 'blur(12px)',
-      padding: '14px 28px', borderRadius: 30,
-      boxShadow: '0 8px 32px rgba(255,60,100,0.4)', zIndex: 40,
-      border: '1px solid rgba(255,255,255,0.2)',
-      fontFamily: 'DM Sans, sans-serif', fontSize: 16, fontWeight: 600, color: '#fff',
-      animation: 'pop 0.5s ease forwards', pointerEvents: 'none',
-      display: 'flex', alignItems: 'center', gap: '10px',
-      whiteSpace: 'nowrap', width: 'max-content', maxWidth: '90vw'
+      position: 'absolute', top: 130, left: 0, width: '100%',
+      display: 'flex', justifyContent: 'center', zIndex: 40, pointerEvents: 'none'
     }}>
-      <span style={{ fontSize: 20 }}>💸</span>
-      madam ji!... bijli ka bill aap bharoge ??
+      <div style={{
+        background: 'rgba(255, 60, 100, 0.9)', backdropFilter: 'blur(12px)',
+        WebkitBackdropFilter: 'blur(12px)',
+        padding: '14px 28px', borderRadius: 30,
+        boxShadow: '0 8px 32px rgba(255,60,100,0.4)',
+        border: '1px solid rgba(255,255,255,0.2)',
+        fontFamily: 'DM Sans, sans-serif', fontSize: 16, fontWeight: 600, color: '#fff',
+        animation: 'pop 0.5s ease forwards',
+        display: 'flex', alignItems: 'center', gap: '10px',
+        whiteSpace: 'nowrap', maxWidth: '90vw'
+      }}>
+        <span style={{ fontSize: 20 }}>💸</span>
+        madam ji!... bijli ka bill aap bharoge ??
+      </div>
     </div>
   )}
 
