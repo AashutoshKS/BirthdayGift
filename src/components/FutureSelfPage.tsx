@@ -61,17 +61,22 @@ export default function FutureSelfPage({ onNext, onPrev }: Props) {
   }, [])
 
   const fallingItems = useMemo(() => {
-    const colors = ['#ff7b93', '#f6ad55', '#fc8181', '#f687b3', '#feb2b2']
-    return Array.from({ length: 35 }).map((_, i) => ({
-      id: i,
-      left: `${Math.random() * 100}%`,
-      delay: `${Math.random() * 8}s`,
-      duration: `${8 + Math.random() * 8}s`,
-      size: 10 + Math.random() * 12,
-      icon: '❤',
-      color: colors[i % colors.length],
-      opacity: 0.25 + Math.random() * 0.35
-    }))
+    const colors = ['#ff7b93', '#f6ad55', '#fc8181', '#f687b3', '#feb2b2', '#9fb1eb', '#a0e2ce', '#f3d88b', '#c492e8']
+    return Array.from({ length: 45 }).map((_, i) => {
+      const remainder = i % 3
+      const type = remainder === 0 ? 'heart' : remainder === 1 ? 'square' : 'circle'
+      return {
+        id: i,
+        left: `${Math.random() * 100}%`,
+        delay: `${Math.random() * 8}s`,
+        duration: `${8 + Math.random() * 8}s`,
+        size: type === 'heart' ? 10 + Math.random() * 10 : 7 + Math.random() * 7,
+        type,
+        color: colors[i % colors.length],
+        opacity: 0.25 + Math.random() * 0.35,
+        rotation: Math.random() * 360
+      }
+    })
   }, [])
 
   useEffect(() => {
@@ -225,27 +230,53 @@ export default function FutureSelfPage({ onNext, onPrev }: Props) {
       ))}
 
       {/* Falling Items */}
-      {fallingItems.map((item) => (
-        <div
-          key={item.id}
-          className="falling-item"
-          style={{
-            position: 'absolute',
-            top: '-5%',
-            left: item.left,
-            fontSize: item.size,
-            color: item.color,
-            opacity: item.opacity,
-            pointerEvents: 'none',
-            zIndex: 1,
-            animation: `driftFall ${item.duration} linear infinite`,
-            animationDelay: item.delay,
-            willChange: 'transform, opacity'
-          }}
-        >
-          {item.icon}
-        </div>
-      ))}
+      {fallingItems.map((item) => {
+        if (item.type === 'heart') {
+          return (
+            <div
+              key={item.id}
+              className="falling-item"
+              style={{
+                position: 'absolute',
+                top: '-5%',
+                left: item.left,
+                fontSize: item.size,
+                color: item.color,
+                opacity: item.opacity,
+                pointerEvents: 'none',
+                zIndex: 1,
+                animation: `driftFall ${item.duration} linear infinite`,
+                animationDelay: item.delay,
+                willChange: 'transform, opacity'
+              }}
+            >
+              ❤
+            </div>
+          )
+        } else {
+          return (
+            <div
+              key={item.id}
+              className="falling-item"
+              style={{
+                position: 'absolute',
+                top: '-5%',
+                left: item.left,
+                width: item.size,
+                height: item.size * (item.type === 'square' ? 1.4 : 1), // slightly rectangular for wraps
+                borderRadius: item.type === 'circle' ? '50%' : 2,
+                background: item.color,
+                opacity: item.opacity,
+                pointerEvents: 'none',
+                zIndex: 1,
+                animation: `driftFall ${item.duration} linear infinite`,
+                animationDelay: item.delay,
+                willChange: 'transform, opacity'
+              }}
+            />
+          )
+        }
+      })}
 
 
       {/* Title — in flow, not absolute, so it never gets clipped */}
