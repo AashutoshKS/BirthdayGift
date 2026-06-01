@@ -6,7 +6,7 @@ import { useSpring, animated } from '@react-spring/three'
 import * as THREE from 'three'
 import gsap from 'gsap'
 
-interface Props { onNext: () => void; onPrev: () => void }
+interface Props { onNext: () => void; onPrev: () => void; playSFX: (url: string) => void }
 
 function Window3D({ isOpened, isActive, onClick }: any) {
   const { paneRotation } = useSpring({
@@ -446,7 +446,7 @@ function GiftBox3D({ position, onClick, isOpen, isOpened, isActive }: any) {
   )
 }
 
-export default function GiftRoomPage({ onNext, onPrev }: Props) {
+export default function GiftRoomPage({ onNext, onPrev, playSFX }: Props) {
   const [mounted, setMounted] = useState(false)
   const [opened, setOpened] = useState<Set<number>>(new Set())
   const [active, setActive] = useState<number | null>(null)
@@ -495,7 +495,15 @@ export default function GiftRoomPage({ onNext, onPrev }: Props) {
     return () => window.removeEventListener('resize', handleResize)
   }, [])
 
+  const playBuzzer = (id: number) => {
+    const url = (id === 3 || id === 4 || id === 6)
+      ? 'https://api.memes.co.in/media/memesvideo/sound/funny-funny-correct-buzzer.mp3'
+      : 'https://api.memes.co.in/media/memesvideo/sound/db12d303-89c2-4cf7-8654-0af3e918d6ff.mp3'
+    playSFX(url)
+  }
+
   const toggle = (id: number) => {
+    playBuzzer(id)
     setActive(active === id ? null : id)
     if (!opened.has(id)) {
       setOpened(prev => {
@@ -564,29 +572,58 @@ export default function GiftRoomPage({ onNext, onPrev }: Props) {
           animation: 'burstParticle 0.8s cubic-bezier(0.1, 0.8, 0.3, 1) forwards'
         } as any} />
       ))}
-      {mounted && (
-        <Canvas shadows camera={{ position: [0, 2.8, 6.5], fov: 48 }}>
-          <Environment preset="city" />
-          <ambientLight intensity={0.4} />
-          <directionalLight castShadow position={[5, 5, 2]} intensity={0.5} shadow-mapSize={[1024, 1024]} />
-          
-          <RoomArchitecture />
-          
-          <Window3D isOpened={windowOpen} onClick={() => toggle(5)} isOpenedState={opened.has(5)} isActive={active === 5} />
-          <TeddyBear3D isFallen={teddyFallen} isOpened={teddyHug} onClick={() => toggle(6)} isActive={active === 6} />
-          
-          <Table3D position={[-1.8, 0, -1.4]}>
-            <Lamp3D isOn={lampOn} onClick={() => toggle(1)} isOpened={opened.has(1)} isActive={active === 1} />
-            <Laptop3D isGlowing={laptopGlow} onClick={() => toggle(2)} isOpened={opened.has(2)} isActive={active === 2} />
-          </Table3D>
+      {/* 3D Canvas Scroll Wrapper */}
+      <div 
+        className="canvas-scroll-wrapper"
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          width: '100%',
+          height: '100%',
+          overflowX: 'auto',
+          overflowY: 'hidden',
+          zIndex: 1,
+          WebkitOverflowScrolling: 'touch'
+        }}
+      >
+        <div style={{
+          width: isMobile ? '800px' : '100%',
+          height: '100%',
+          position: 'relative'
+        }}>
+          {mounted && (
+            <Canvas shadows camera={{ position: [0, 2.8, 6.5], fov: 48 }} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }}>
+              <Environment preset="city" />
+              <ambientLight intensity={0.4} />
+              <directionalLight castShadow position={[5, 5, 2]} intensity={0.5} shadow-mapSize={[1024, 1024]} />
+              
+              <RoomArchitecture />
+              
+              <Window3D isOpened={windowOpen} onClick={() => toggle(5)} isOpenedState={opened.has(5)} isActive={active === 5} />
+              <TeddyBear3D isFallen={teddyFallen} isOpened={teddyHug} onClick={() => toggle(6)} isActive={active === 6} />
+              
+              <Table3D position={[-1.8, 0, -1.4]}>
+                <Lamp3D isOn={lampOn} onClick={() => toggle(1)} isOpened={opened.has(1)} isActive={active === 1} />
+                <Laptop3D isGlowing={laptopGlow} onClick={() => toggle(2)} isOpened={opened.has(2)} isActive={active === 2} />
+              </Table3D>
 
-          <Bookshelf3D isBookFallen={bookFallen} onClick={() => toggle(3)} isOpened={opened.has(3)} isActive={active === 3} />
+              <Bookshelf3D isBookFallen={bookFallen} onClick={() => toggle(3)} isOpened={opened.has(3)} isActive={active === 3} />
 
-          <GiftBox3D position={[2.6, 0.02, 0.8]} isOpen={giftOpen} onClick={() => toggle(4)} isOpened={opened.has(4)} isActive={active === 4} />
+              <GiftBox3D position={[2.6, 0.02, 0.8]} isOpen={giftOpen} onClick={() => toggle(4)} isOpened={opened.has(4)} isActive={active === 4} />
 
-          <OrbitControls enablePan={false} maxPolarAngle={Math.PI / 2 - 0.05} minDistance={3} maxDistance={8} />
-        </Canvas>
-      )}
+              <OrbitControls 
+                enablePan={false} 
+                enableRotate={!isMobile} 
+                enableZoom={!isMobile}
+                maxPolarAngle={Math.PI / 2 - 0.05} 
+                minDistance={3} 
+                maxDistance={8} 
+              />
+            </Canvas>
+          )}
+        </div>
+      </div>
 
       {/* Minimal Overlay UI */}
       <div style={{ position: 'absolute', top: 30, left: 0, right: 0, textAlign: 'center', pointerEvents: 'none' }}>
@@ -606,7 +643,7 @@ export default function GiftRoomPage({ onNext, onPrev }: Props) {
               zIndex: 99
             }}
           />
-          <div style={{
+          <div className="surprise-modal-box" style={{
             position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)',
             background: 'linear-gradient(135deg, rgba(58, 11, 72, 0.96), rgba(26, 0, 32, 0.98))',
             border: '2px solid rgba(255, 153, 200, 0.4)',
@@ -657,15 +694,42 @@ export default function GiftRoomPage({ onNext, onPrev }: Props) {
       )}
 
       {activeItem && activeItem.id !== 4 && (
-        <div style={{
-          position: 'absolute', bottom: 120, left: '50%', transform: 'translateX(-50%)',
-          background: 'rgba(255, 255, 255, 0.95)', backdropFilter: 'blur(10px)',
-          padding: '24px 32px', borderRadius: 16, boxShadow: '0 8px 32px rgba(0,0,0,0.15)',
-          textAlign: 'center', width: 'clamp(300px, 80vw, 400px)', zIndex: 10
-        }}>
-          <h3 style={{ fontFamily: 'Caveat', fontSize: 28, color: '#333', margin: '0 0 10px 0' }}>{activeItem.title}</h3>
-          <p style={{ color: '#555', fontSize: 16, lineHeight: 1.5, margin: 0 }}>{activeItem.desc}</p>
-        </div>
+        <>
+          <div 
+            className="mobile-backdrop"
+            onClick={() => setActive(null)} 
+            style={{
+              position: 'absolute', inset: 0,
+              background: 'rgba(26, 16, 37, 0.4)',
+              backdropFilter: 'blur(4px)',
+              WebkitBackdropFilter: 'blur(4px)',
+              zIndex: 9,
+              display: 'none'
+            }}
+          />
+          <div className="room-message-box" style={{
+            position: 'absolute', bottom: 120, left: '50%', transform: 'translateX(-50%)',
+            background: 'rgba(255, 255, 255, 0.95)', backdropFilter: 'blur(10px)',
+            padding: '24px 32px', borderRadius: 16, boxShadow: '0 8px 32px rgba(0,0,0,0.15)',
+            textAlign: 'center', width: 'clamp(300px, 80vw, 400px)', zIndex: 10
+          }}>
+            <button 
+              className="room-message-close"
+              onClick={() => setActive(null)}
+              style={{
+                position: 'absolute', top: 12, right: 12,
+                background: 'rgba(0,0,0,0.05)', border: 'none',
+                width: 24, height: 24, borderRadius: '50%',
+                color: '#555', fontSize: 16,
+                cursor: 'pointer', display: 'none', alignItems: 'center', justifyContent: 'center'
+              }}
+            >
+              &times;
+            </button>
+            <h3 style={{ fontFamily: 'Caveat', fontSize: 28, color: '#333', margin: '0 0 10px 0' }}>{activeItem.title}</h3>
+            <p style={{ color: '#555', fontSize: 16, lineHeight: 1.5, margin: 0 }}>{activeItem.desc}</p>
+          </div>
+        </>
       )}
 
       {allFound && (

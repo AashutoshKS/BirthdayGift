@@ -1,11 +1,11 @@
 'use client'
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { Canvas } from '@react-three/fiber'
 import { Sparkles } from '@react-three/drei'
 
-interface Props { onNext: () => void; onPrev: () => void }
+interface Props { onNext: () => void; onPrev: () => void; playSFX: (url: string) => void }
 
 const CONFETTI_COLORS = ['#9fb1eb', '#f6a5c0', '#a0e2ce', '#f3d88b', '#c492e8', '#ffb347', '#87ceeb']
 const CONFETTI_DATA = Array.from({ length: 55 }, (_, i) => ({
@@ -62,13 +62,26 @@ const layers = [
   },
 ]
 
-export default function LayersPage({ onNext, onPrev }: Props) {
+export default function LayersPage({ onNext, onPrev, playSFX }: Props) {
   const [unlocked, setUnlocked] = useState(0)
   const [viewed, setViewed] = useState(0)
+  const [isNoteOpen, setIsNoteOpen] = useState(false)
   const [bursts, setBursts] = useState<{ id: number; color: string; shape: string }[]>([])
   const current = layers[viewed]
   
   const container = useRef<HTMLDivElement>(null)
+  const playedWowRef = useRef(false)
+
+  const playWow = () => {
+    if (!playedWowRef.current) {
+      playedWowRef.current = true
+      playSFX('https://api.memes.co.in/media/memesvideo/sound/wow_5kP2CyP.mp3')
+    }
+  }
+
+  useEffect(() => {
+    playWow()
+  }, [])
 
   useGSAP(() => {
     gsap.to('.bg-heart', {
@@ -141,6 +154,10 @@ export default function LayersPage({ onNext, onPrev }: Props) {
   const handleEnvelopeClick = (index: number) => {
     if (index <= unlocked) {
       setViewed(index)
+      setIsNoteOpen(true)
+      if (index === 0) {
+        playWow()
+      }
       gsap.fromTo('.note-content', { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.6, ease: 'back.out(1.5)' })
     }
   }
@@ -287,7 +304,7 @@ export default function LayersPage({ onNext, onPrev }: Props) {
         </div>
 
         {/* Right Side: The Note */}
-        <div className="note-container" style={{ position: 'relative', marginTop: 20, perspective: 1000 }}>
+        <div className={`note-container ${isNoteOpen ? 'mobile-open' : ''}`} style={{ position: 'relative', marginTop: 20, perspective: 1000 }}>
           <div style={{
             position: 'relative',
             width: 'clamp(380px, 45vw, 550px)',
@@ -297,6 +314,30 @@ export default function LayersPage({ onNext, onPrev }: Props) {
             boxShadow: '4px 12px 40px rgba(0,0,0,0.15)',
             padding: '70px 50px 80px 80px',
           }}>
+            {/* Close button for mobile note popup */}
+            <button 
+              className="mobile-close-btn"
+              onClick={() => setIsNoteOpen(false)}
+              style={{
+                position: 'absolute',
+                top: 16,
+                right: 16,
+                background: 'rgba(0,0,0,0.05)',
+                border: 'none',
+                width: 32,
+                height: 32,
+                borderRadius: '50%',
+                display: 'none',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                fontSize: 20,
+                color: '#8a6a3a',
+                zIndex: 100
+              }}
+            >
+              &times;
+            </button>
             {/* Purple Tape */}
             <div style={{ 
               position: 'absolute', 

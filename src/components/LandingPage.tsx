@@ -13,6 +13,7 @@ export default function LandingPage({ onNext }: Props) {
   const [showBillMessage, setShowBillMessage] = useState(false)
   const [bubble, setBubble] = useState<{ text: string; x: number; y: number } | null>(null)
   const [mounted, setMounted] = useState(false)
+  const [isStarting, setIsStarting] = useState(false)
   const [celebrationConfetti, setCelebrationConfetti] = useState<{ id: number; left: string; delay: string; duration: string; size: number; color: string; rotation: string }[]>([])
 
   useEffect(() => {
@@ -364,8 +365,21 @@ export default function LandingPage({ onNext }: Props) {
         }}>
           Happy Birthday Madam Tanisha!
         </h1>
-        <button className="btn-primary" onClick={onNext} style={{ fontSize: 17, padding: '16px 44px' }}>
-          start the journey
+        <button 
+          className="btn-primary" 
+          onClick={() => {
+            setIsStarting(true)
+            onNext()
+          }} 
+          disabled={isStarting}
+          style={{ 
+            fontSize: 17, 
+            padding: '16px 44px',
+            opacity: isStarting ? 0.8 : 1,
+            cursor: isStarting ? 'not-allowed' : 'pointer'
+          }}
+        >
+          {isStarting ? 'starting the journey... 💖' : 'start the journey'}
         </button>
       </div>
 

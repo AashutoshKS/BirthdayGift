@@ -2,9 +2,9 @@
 import { useState, useRef, useEffect, useMemo } from 'react'
 import gsap from 'gsap'
 
-interface Props { onNext: () => void; onPrev: () => void }
+interface Props { onNext: () => void; onPrev: () => void; playSFX: (url: string) => void }
 
-export default function FutureSelfPage({ onNext, onPrev }: Props) {
+export default function FutureSelfPage({ onNext, onPrev, playSFX }: Props) {
   const [opened, setOpened] = useState(false)
   
   const containerRef = useRef<HTMLDivElement>(null)
@@ -133,6 +133,7 @@ export default function FutureSelfPage({ onNext, onPrev }: Props) {
   const handleOpen = () => {
     if (opened) return
     setOpened(true)
+    playSFX('https://api.memes.co.in/media/memesvideo/sound/yaaay.mp3')
     
     // Stop floating + tilt
     gsap.killTweensOf(envelopeSceneRef.current)
@@ -348,7 +349,7 @@ export default function FutureSelfPage({ onNext, onPrev }: Props) {
             width: 290, height: 340,
             borderRadius: 4,
             boxShadow: '0 8px 24px rgba(0,0,0,0.10)',
-            padding: '36px 28px 28px 50px',
+            padding: '58px 28px 28px 50px',
             zIndex: 2,
             opacity: 0,
             pointerEvents: opened ? 'auto' : 'none',

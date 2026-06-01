@@ -2,7 +2,7 @@
 import { useRef, useEffect, useMemo, useState } from 'react'
 import gsap from 'gsap'
 
-interface Props { onNext: () => void; onPrev: () => void }
+interface Props { onNext: () => void; onPrev: () => void; playSFX: (url: string) => void }
 
 // Helper component for floating clouds
 const CloudFluff = ({ bottom, left, right, size, opacity = 1, delay = 0 }: any) => {
@@ -30,7 +30,7 @@ const CloudFluff = ({ bottom, left, right, size, opacity = 1, delay = 0 }: any) 
   )
 }
 
-export default function FinalSurprisePage({ onNext, onPrev }: Props) {
+export default function FinalSurprisePage({ onNext, onPrev, playSFX }: Props) {
   const containerRef = useRef<HTMLDivElement>(null)
   const cardRef = useRef<HTMLDivElement>(null)
   const lightsRef = useRef<SVGSVGElement>(null)
@@ -41,6 +41,7 @@ export default function FinalSurprisePage({ onNext, onPrev }: Props) {
 
   const handleSurpriseClick = () => {
     setShowModal(true)
+    playSFX('https://api.memes.co.in/media/memesvideo/sound/e00b8489-0775-4c03-98f4-39cf857f1088%20%282%29.mp3')
     setTimeout(() => {
       if (!modalRef.current) return
       gsap.fromTo(modalRef.current,
