@@ -1,5 +1,5 @@
 'use client'
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useMemo } from 'react'
 import gsap from 'gsap'
 
 interface Props { onNext: () => void; onPrev: () => void }
@@ -8,24 +8,53 @@ export default function FutureSelfPage({ onNext, onPrev }: Props) {
   const [opened, setOpened] = useState(false)
   
   const containerRef = useRef<HTMLDivElement>(null)
-  const envelopeRef = useRef<HTMLDivElement>(null)
+  const envelopeSceneRef = useRef<HTMLDivElement>(null)
+  
+  const envelopeBackRef = useRef<HTMLDivElement>(null)
+  const envelopeFrontRef = useRef<HTMLDivElement>(null)
+  
   const topFlapRef = useRef<HTMLDivElement>(null)
   const stringSealRef = useRef<HTMLDivElement>(null)
   const noteRef = useRef<HTMLDivElement>(null)
+  
   const buttonRef = useRef<HTMLButtonElement>(null)
   const nextButtonRef = useRef<HTMLButtonElement>(null)
 
+  const particles = useMemo(() => {
+    return Array.from({ length: 35 }).map((_, i) => ({
+      id: i,
+      x: Math.random() * 100,
+      y: Math.random() * 100,
+      size: Math.random() * 14 + 10,
+      type: Math.random() > 0.6 ? '❤' : '✨',
+      color: Math.random() > 0.6 ? '#ff7b93' : '#ffd700',
+      opacity: Math.random() * 0.4 + 0.2
+    }))
+  }, [])
+
   useEffect(() => {
+    // Background Particles Animation
+    gsap.to('.bg-particle', {
+      y: '-=40',
+      x: '+=20',
+      rotation: '+=30',
+      duration: 'random(3, 5)',
+      yoyo: true,
+      repeat: -1,
+      ease: 'sine.inOut',
+      stagger: { each: 0.1, from: 'random' }
+    })
+
     // Initial entrance animation
-    gsap.fromTo(envelopeRef.current, 
-      { y: 80, opacity: 0, rotateZ: -10 }, 
-      { y: 0, opacity: 1, rotateZ: -2, duration: 1.4, ease: 'back.out(1.2)' }
+    gsap.fromTo(envelopeSceneRef.current, 
+      { y: 100, opacity: 0, rotateZ: -5 }, 
+      { y: 0, opacity: 1, rotateZ: 0, duration: 1.4, ease: 'back.out(1.2)' }
     )
     
-    // Continuous floating animation
-    gsap.to(envelopeRef.current, {
+    // Continuous floating animation (we attach it to the scene wrapper)
+    gsap.to(envelopeSceneRef.current, {
       y: '+=15',
-      rotation: '+=1.5',
+      rotation: '+=1',
       duration: 3.5,
       yoyo: true,
       repeat: -1,
@@ -34,14 +63,14 @@ export default function FutureSelfPage({ onNext, onPrev }: Props) {
 
     // 3D Tilt Effect on mousemove
     const handleMouseMove = (e: MouseEvent) => {
-      if (!containerRef.current) return
+      if (!containerRef.current || opened) return
       const { clientX, clientY } = e
       const { innerWidth, innerHeight } = window
       
       const xPos = (clientX / innerWidth - 0.5) * 2 
       const yPos = (clientY / innerHeight - 0.5) * 2
 
-      gsap.to(envelopeRef.current, {
+      gsap.to(envelopeSceneRef.current, {
         rotateY: xPos * 12,
         rotateX: -yPos * 12,
         duration: 1,
@@ -52,16 +81,14 @@ export default function FutureSelfPage({ onNext, onPrev }: Props) {
 
     window.addEventListener('mousemove', handleMouseMove)
     return () => window.removeEventListener('mousemove', handleMouseMove)
-  }, [])
+  }, [opened])
 
   const handleOpen = () => {
     if (opened) return
     setOpened(true)
     
-    const isMobile = window.innerWidth < 768
-    const offset = isMobile ? 0 : 320
-    const envY = isMobile ? -220 : 0
-    const noteY = isMobile ? 180 : 0
+    // Stop the 3D tilt
+    gsap.to(envelopeSceneRef.current, { rotateX: 0, rotateY: 0, duration: 0.5 })
     
     const tl = gsap.timeline()
     
@@ -77,33 +104,34 @@ export default function FutureSelfPage({ onNext, onPrev }: Props) {
     // As the flap passes 90 degrees, swap its z-index so it goes BEHIND the note!
     tl.set(topFlapRef.current, { zIndex: 1 }, 0.7)
     
-    // 3. Fade in note and slide UP out of the envelope
+    // 3. Slide Note UP entirely out of the envelope pocket
     tl.to(noteRef.current, { opacity: 1, duration: 0.2 }, 0.7)
-    tl.to(noteRef.current, { y: -260, scale: 0.85, duration: 0.7, ease: 'power2.out' }, 0.8)
+    tl.to(noteRef.current, { y: -380, scale: 0.8, duration: 0.9, ease: 'power3.out' }, 0.8)
     
-    // 4. Envelope moves Left, Note moves Right (relative to envelope)
-    tl.to(envelopeRef.current, {
-      x: -offset,
-      y: envY,
-      rotateZ: -8,
-      duration: 1.2,
-      ease: 'power3.inOut'
-    }, 1.6)
+    // 4. Envelope drops DOWN and disappears! (leaving the note hovering)
+    tl.to([envelopeBackRef.current, envelopeFrontRef.current], {
+      y: 600,
+      opacity: 0,
+      rotateZ: 15,
+      duration: 1.0,
+      ease: 'power3.in'
+    }, 1.4)
     
+    // 5. Note glides down to the center and SCALES UP elegantly
     tl.to(noteRef.current, {
-      x: offset * 2, // Double offset because it's a child of the envelope!
-      y: noteY,
-      scale: 1,
-      rotateZ: 6,
+      y: 0,
+      scale: window.innerWidth < 768 ? 1.0 : 1.3,
+      rotateZ: 0,
+      boxShadow: '0 25px 60px rgba(0,0,0,0.15)',
       duration: 1.2,
-      ease: 'power3.inOut'
-    }, 1.6)
+      ease: 'back.out(1.1)'
+    }, 1.8)
 
-    // 5. Show 'Next' Button
+    // 6. Show 'Next' Button
     tl.fromTo(nextButtonRef.current, 
       { scale: 0, opacity: 0, y: 30 }, 
       { scale: 1, opacity: 1, y: 0, duration: 0.6, ease: 'back.out(1.5)', display: 'flex' }, 
-      2.4
+      2.6
     )
   }
 
@@ -111,20 +139,28 @@ export default function FutureSelfPage({ onNext, onPrev }: Props) {
     <div ref={containerRef} className="card" style={{ 
       position: 'fixed',
       top: 0, left: 0, width: '100vw', height: '100vh',
-      background: '#fcecf0',
+      background: 'radial-gradient(circle at center, #fff1f4 0%, #fcecf0 100%)',
       overflow: 'hidden',
       display: 'flex',
       flexDirection: 'column',
       alignItems: 'center',
       justifyContent: 'center'
     }}>
-      {/* Scattered background elements */}
-      <div style={{ position: 'absolute', top: '10%', left: '15%', opacity: 0.6, fontSize: 14 }}>✦</div>
-      <div style={{ position: 'absolute', top: '25%', right: '12%', opacity: 0.4, fontSize: 18, color: '#ff7b93' }}>❤</div>
-      <div style={{ position: 'absolute', bottom: '15%', left: '8%', opacity: 0.3, fontSize: 24, color: '#ff7b93' }}>❤</div>
-      <div style={{ position: 'absolute', bottom: '20%', right: '18%', opacity: 0.5, fontSize: 16 }}>✦</div>
-      <div style={{ position: 'absolute', top: '40%', left: '5%', opacity: 0.5, fontSize: 12 }}>✨</div>
-      <div style={{ position: 'absolute', top: '60%', right: '5%', opacity: 0.6, fontSize: 14 }}>✨</div>
+      {/* Animated Particles Background */}
+      {particles.map(p => (
+        <div key={p.id} className="bg-particle" style={{
+          position: 'absolute',
+          left: `${p.x}vw`,
+          top: `${p.y}vh`,
+          fontSize: p.size,
+          color: p.color,
+          opacity: p.opacity,
+          pointerEvents: 'none',
+          zIndex: 0
+        }}>
+          {p.type}
+        </div>
+      ))}
 
       <h2 style={{ 
         position: 'absolute', top: '10%',
@@ -134,56 +170,56 @@ export default function FutureSelfPage({ onNext, onPrev }: Props) {
         A Note For Your Future Self <span style={{ color: '#ff7b93' }}>❤</span>
       </h2>
 
-      {/* Stage for Envelope */}
+      {/* Stage for Envelope (Centered) */}
       <div style={{ 
         position: 'relative', width: '100%', height: '60%',
         display: 'flex', justifyContent: 'center', alignItems: 'center',
         zIndex: 5, marginTop: '2%'
       }}>
         
-        {/* The Realistic Envelope (Contains the Note) */}
         <div 
-          ref={envelopeRef}
+          ref={envelopeSceneRef}
           style={{
             position: 'absolute',
-            width: 340, height: 340,
+            width: 340, height: 240, // Height matching closed envelope
             display: 'flex', justifyContent: 'center', alignItems: 'center',
             zIndex: 2,
             transformStyle: 'preserve-3d'
           }}
         >
-          {/* Envelope Back (Inside) */}
-          <div style={{
-            position: 'absolute', inset: 0, borderRadius: 8,
-            background: '#d6b996',
-            boxShadow: '0 16px 40px rgba(0,0,0,0.1)',
-            zIndex: 0
-          }} />
-
-          {/* Top Flap (Starts zIndex 5, flips open and goes to zIndex 1) */}
-          <div ref={topFlapRef} style={{ 
-            position: 'absolute', top: 0, left: 0, right: 0, height: '55%', 
-            transformOrigin: 'top center', zIndex: 5, transformStyle: 'preserve-3d' 
-          }}>
-             <div style={{ position: 'absolute', inset: 0, filter: 'drop-shadow(0 4px 6px rgba(0,0,0,0.12))', backfaceVisibility: 'hidden' }}>
-               <div style={{ width: '100%', height: '100%', background: '#f5e8d5', clipPath: 'polygon(0 0, 50% 100%, 100% 0)', borderRadius: '8px 8px 0 0' }} />
-             </div>
-             <div style={{ position: 'absolute', inset: 0, backfaceVisibility: 'hidden', transform: 'rotateX(180deg)' }}>
-               <div style={{ width: '100%', height: '100%', background: '#e0c29f', clipPath: 'polygon(0 0, 50% 100%, 100% 0)', borderRadius: '8px 8px 0 0' }} />
-             </div>
+          {/* ENVELOPE BACK LAYER */}
+          <div ref={envelopeBackRef} style={{ position: 'absolute', inset: 0, zIndex: 1, transformStyle: 'preserve-3d' }}>
+            <div style={{
+              position: 'absolute', inset: 0, borderRadius: 8,
+              background: '#d6b996',
+              boxShadow: '0 16px 40px rgba(0,0,0,0.1)'
+            }} />
+            
+            {/* Top Flap (Starts zIndex 5, flips open and goes to zIndex 1) */}
+            <div ref={topFlapRef} style={{ 
+              position: 'absolute', top: 0, left: 0, right: 0, height: '75%', 
+              transformOrigin: 'top center', zIndex: 5, transformStyle: 'preserve-3d' 
+            }}>
+               <div style={{ position: 'absolute', inset: 0, filter: 'drop-shadow(0 4px 6px rgba(0,0,0,0.12))', backfaceVisibility: 'hidden' }}>
+                 <div style={{ width: '100%', height: '100%', background: '#f5e8d5', clipPath: 'polygon(0 0, 50% 100%, 100% 0)', borderRadius: '8px 8px 0 0' }} />
+               </div>
+               <div style={{ position: 'absolute', inset: 0, backfaceVisibility: 'hidden', transform: 'rotateX(180deg)' }}>
+                 <div style={{ width: '100%', height: '100%', background: '#e0c29f', clipPath: 'polygon(0 0, 50% 100%, 100% 0)', borderRadius: '8px 8px 0 0' }} />
+               </div>
+            </div>
           </div>
 
-          {/* Notebook Paper (Starts INSIDE the envelope pocket, scaled down slightly) */}
+          {/* THE NOTE LAYER (Sits inside the pocket, between back and front) */}
           <div ref={noteRef} style={{
             position: 'absolute',
             background: '#fcf6eb',
-            width: 360, height: 380,
+            width: 320, height: 360, // Taller than the envelope pocket!
             borderRadius: 6,
             boxShadow: '0 12px 32px rgba(0,0,0,0.12), inset 0 0 20px rgba(255,255,255,0.5)',
-            padding: '45px 30px 40px 55px',
-            zIndex: 2, // Sits between Back (0/1) and Front (3)
+            padding: '40px 30px',
+            zIndex: 2,
             opacity: 0,
-            transform: 'scale(0.7) translateY(40px)', // Starts smaller and lower inside the pocket
+            transform: 'scale(0.8) translateY(10px)', // Tucked deep inside
             pointerEvents: opened ? 'auto' : 'none'
           }}>
             <div style={{
@@ -199,63 +235,66 @@ export default function FutureSelfPage({ onNext, onPrev }: Props) {
             }} />
             <div style={{ 
               fontFamily: 'Nunito, sans-serif', fontWeight: 700, color: '#4a5568', 
-              fontSize: '16px', lineHeight: 1.9, letterSpacing: '0.3px'
+              fontSize: '16px', lineHeight: 1.9, letterSpacing: '0.3px',
+              paddingLeft: '20px'
             }}>
               <p style={{ margin: '0 0 24px 0' }}>You&apos;re going to do amazing things, I just know it.</p>
               <p style={{ margin: '0 0 24px 0' }}>On the days you feel lost, remember how strong, kind and powerful you are.</p>
               <p style={{ margin: '0 0 24px 0' }}>I&apos;ll always be cheering for you!</p>
             </div>
-            <div style={{ textAlign: 'center', marginTop: 30, color: '#ff7b93', fontSize: 24, animation: opened ? 'pulse 2s infinite' : 'none' }}>
+            <div style={{ textAlign: 'center', marginTop: 20, color: '#ff7b93', fontSize: 24, paddingLeft: '20px', animation: opened ? 'pulse 2s infinite' : 'none' }}>
               ❤
             </div>
           </div>
 
-          {/* Envelope Front Flaps (Left, Right, Bottom) */}
-          <div style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: '55%', filter: 'drop-shadow(2px 0 4px rgba(0,0,0,0.08))', zIndex: 3, pointerEvents: 'none' }}>
-             <div style={{ width: '100%', height: '100%', background: '#ebd5b9', clipPath: 'polygon(0 0, 100% 50%, 0 100%)', borderRadius: '8px 0 0 8px' }} />
-          </div>
-          <div style={{ position: 'absolute', top: 0, bottom: 0, right: 0, width: '55%', filter: 'drop-shadow(-2px 0 4px rgba(0,0,0,0.08))', zIndex: 3, pointerEvents: 'none' }}>
-             <div style={{ width: '100%', height: '100%', background: '#ebd5b9', clipPath: 'polygon(100% 0, 0 50%, 100% 100%)', borderRadius: '0 8px 8px 0' }} />
-          </div>
-          <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '60%', filter: 'drop-shadow(0 -2px 4px rgba(0,0,0,0.1))', zIndex: 4, pointerEvents: 'none' }}>
-             <div style={{ width: '100%', height: '100%', background: '#f0dec4', clipPath: 'polygon(0 100%, 50% 0, 100% 100%)', borderRadius: '0 0 8px 8px' }} />
-          </div>
-
-          {/* Seal Layer (String and Taped Note) */}
-          <div 
-            ref={stringSealRef}
-            onClick={handleOpen}
-            onMouseEnter={(e) => !opened && gsap.to(envelopeRef.current, { scale: 1.05, duration: 0.3, ease: 'power2.out' })}
-            onMouseLeave={(e) => !opened && gsap.to(envelopeRef.current, { scale: 1, duration: 0.3, ease: 'power2.out' })}
-            style={{ position: 'absolute', inset: 0, zIndex: 6, cursor: opened ? 'default' : 'pointer' }}
-          >
-            <div style={{ position: 'absolute', top: 0, bottom: 0, left: '25%', width: 2.5, background: '#c8a67d', boxShadow: '1px 0 3px rgba(0,0,0,0.2)' }} />
-            <div style={{ position: 'absolute', top: '50%', left: 0, right: 0, height: 2.5, background: '#c8a67d', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }} />
-            
-            <div style={{ position: 'absolute', top: '50%', left: '25%', transform: 'translate(-50%, -50%)', width: 8, height: 8, borderRadius: '50%', background: '#b89265' }}>
-              <div style={{ position: 'absolute', top: -22, left: -16, width: 20, height: 28, border: '2.5px solid #b89265', borderRadius: '20px 20px 0 20px', transform: 'rotate(25deg)' }} />
-              <div style={{ position: 'absolute', top: -22, left: 4, width: 20, height: 28, border: '2.5px solid #b89265', borderRadius: '20px 20px 20px 0', transform: 'rotate(-25deg)' }} />
-              <div style={{ position: 'absolute', top: 5, left: -24, width: 24, height: 14, border: '2.5px solid #b89265', borderRadius: '20px 0 20px 20px', transform: 'rotate(-15deg)' }} />
-              <div style={{ position: 'absolute', top: 5, left: 6, width: 24, height: 14, border: '2.5px solid #b89265', borderRadius: '0 20px 20px 20px', transform: 'rotate(15deg)' }} />
+          {/* ENVELOPE FRONT LAYER (Pocket flaps + Seal) */}
+          <div ref={envelopeFrontRef} style={{ position: 'absolute', inset: 0, zIndex: 3, transformStyle: 'preserve-3d' }}>
+            <div style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: '55%', filter: 'drop-shadow(2px 0 4px rgba(0,0,0,0.08))', zIndex: 3, pointerEvents: 'none' }}>
+               <div style={{ width: '100%', height: '100%', background: '#ebd5b9', clipPath: 'polygon(0 0, 100% 50%, 0 100%)', borderRadius: '8px 0 0 8px' }} />
             </div>
-            
-            <div style={{
-              position: 'absolute', top: '22%', left: '35%',
-              width: 170, height: 170,
-              background: '#fbf7ed', transform: 'rotate(-5deg)',
-              boxShadow: '3px 8px 20px rgba(0,0,0,0.12), inset 0 0 10px rgba(0,0,0,0.02)',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              padding: '15px', textAlign: 'center'
-            }}>
+            <div style={{ position: 'absolute', top: 0, bottom: 0, right: 0, width: '55%', filter: 'drop-shadow(-2px 0 4px rgba(0,0,0,0.08))', zIndex: 3, pointerEvents: 'none' }}>
+               <div style={{ width: '100%', height: '100%', background: '#ebd5b9', clipPath: 'polygon(100% 0, 0 50%, 100% 100%)', borderRadius: '0 8px 8px 0' }} />
+            </div>
+            <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '60%', filter: 'drop-shadow(0 -2px 4px rgba(0,0,0,0.1))', zIndex: 4, pointerEvents: 'none' }}>
+               <div style={{ width: '100%', height: '100%', background: '#f0dec4', clipPath: 'polygon(0 100%, 50% 0, 100% 100%)', borderRadius: '0 0 8px 8px' }} />
+            </div>
+
+            {/* Seal Layer (String and Taped Note) */}
+            <div 
+              ref={stringSealRef}
+              onClick={handleOpen}
+              onMouseEnter={(e) => !opened && gsap.to(envelopeSceneRef.current, { scale: 1.05, duration: 0.3, ease: 'power2.out' })}
+              onMouseLeave={(e) => !opened && gsap.to(envelopeSceneRef.current, { scale: 1, duration: 0.3, ease: 'power2.out' })}
+              style={{ position: 'absolute', inset: 0, zIndex: 6, cursor: opened ? 'default' : 'pointer' }}
+            >
+              <div style={{ position: 'absolute', top: 0, bottom: 0, left: '25%', width: 2.5, background: '#c8a67d', boxShadow: '1px 0 3px rgba(0,0,0,0.2)' }} />
+              <div style={{ position: 'absolute', top: '50%', left: 0, right: 0, height: 2.5, background: '#c8a67d', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }} />
+              
+              <div style={{ position: 'absolute', top: '50%', left: '25%', transform: 'translate(-50%, -50%)', width: 8, height: 8, borderRadius: '50%', background: '#b89265' }}>
+                <div style={{ position: 'absolute', top: -22, left: -16, width: 20, height: 28, border: '2.5px solid #b89265', borderRadius: '20px 20px 0 20px', transform: 'rotate(25deg)' }} />
+                <div style={{ position: 'absolute', top: -22, left: 4, width: 20, height: 28, border: '2.5px solid #b89265', borderRadius: '20px 20px 20px 0', transform: 'rotate(-25deg)' }} />
+                <div style={{ position: 'absolute', top: 5, left: -24, width: 24, height: 14, border: '2.5px solid #b89265', borderRadius: '20px 0 20px 20px', transform: 'rotate(-15deg)' }} />
+                <div style={{ position: 'absolute', top: 5, left: 6, width: 24, height: 14, border: '2.5px solid #b89265', borderRadius: '0 20px 20px 20px', transform: 'rotate(15deg)' }} />
+              </div>
+              
               <div style={{
-                position: 'absolute', top: -14, left: '45%',
-                transform: 'translateX(-50%) rotate(3deg)',
-                width: 55, height: 26, background: 'rgba(225, 205, 185, 0.8)',
-                boxShadow: '0 2px 4px rgba(0,0,0,0.06), inset 0 1px 0 rgba(255,255,255,0.4)', borderRadius: 2
-              }} />
-              <p style={{ fontFamily: 'Caveat, cursive', color: '#db6c7b', fontSize: '24px', lineHeight: 1.3, fontWeight: 600, margin: 0 }}>
-                Open this whenever you need a little reminder.
-              </p>
+                position: 'absolute', top: '22%', left: '35%',
+                width: 170, height: 170,
+                background: '#fbf7ed', transform: 'rotate(-5deg)',
+                boxShadow: '3px 8px 20px rgba(0,0,0,0.12), inset 0 0 10px rgba(0,0,0,0.02)',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                padding: '15px', textAlign: 'center'
+              }}>
+                <div style={{
+                  position: 'absolute', top: -14, left: '45%',
+                  transform: 'translateX(-50%) rotate(3deg)',
+                  width: 55, height: 26, background: 'rgba(225, 205, 185, 0.8)',
+                  boxShadow: '0 2px 4px rgba(0,0,0,0.06), inset 0 1px 0 rgba(255,255,255,0.4)', borderRadius: 2
+                }} />
+                <p style={{ fontFamily: 'Caveat, cursive', color: '#db6c7b', fontSize: '24px', lineHeight: 1.3, fontWeight: 600, margin: 0 }}>
+                  Open this whenever you need a little reminder.
+                </p>
+              </div>
             </div>
           </div>
         </div>

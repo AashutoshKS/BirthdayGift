@@ -7,6 +7,18 @@ import { Sparkles } from '@react-three/drei'
 
 interface Props { onNext: () => void; onPrev: () => void }
 
+const CONFETTI_COLORS = ['#9fb1eb', '#f6a5c0', '#a0e2ce', '#f3d88b', '#c492e8', '#ffb347', '#87ceeb']
+const CONFETTI_DATA = Array.from({ length: 55 }, (_, i) => ({
+  id: i,
+  x: (i * 3.7 + 7) % 100,
+  color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+  size: 7 + (i % 4) * 4,
+  delay: (i * 0.12) % 5,
+  duration: 4 + (i % 3) * 2,
+  shape: i % 3 === 0 ? 'circle' : i % 3 === 1 ? 'square' : 'rect',
+  rotation: (i * 53) % 360
+}))
+
 const layers = [
   {
     id: 1,
@@ -53,6 +65,7 @@ const layers = [
 export default function LayersPage({ onNext, onPrev }: Props) {
   const [unlocked, setUnlocked] = useState(0)
   const [viewed, setViewed] = useState(0)
+  const [bursts, setBursts] = useState<{ id: number; color: string; shape: string }[]>([])
   const current = layers[viewed]
   
   const container = useRef<HTMLDivElement>(null)
@@ -96,7 +109,32 @@ export default function LayersPage({ onNext, onPrev }: Props) {
       setViewed(v => v + 1)
       gsap.fromTo('.note-content', { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.6, ease: 'back.out(1.5)' })
     } else if (unlocked === layers.length - 1) {
-      onNext()
+      // Trigger confetti burst before going next!
+      const newBursts = Array.from({ length: 100 }, (_, i) => ({ 
+        id: i, 
+        color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+        shape: i % 3 === 0 ? 'circle' : i % 3 === 1 ? 'square' : 'rect'
+      }))
+      setBursts(newBursts)
+      setTimeout(() => {
+        const cx = window.innerWidth / 2
+        const by = window.innerHeight + 30
+        newBursts.forEach((b) => {
+          gsap.fromTo(`.burst-${b.id}`,
+            { x: cx, y: by, scale: 0, rotation: 0, opacity: 1 },
+            {
+              x: cx + (Math.random() - 0.5) * window.innerWidth * 1.4,
+              y: by - Math.random() * window.innerHeight * 1.4,
+              scale: Math.random() * 1.8 + 0.4,
+              rotation: Math.random() * 900,
+              opacity: 0,
+              duration: 1.4 + Math.random() * 2,
+              ease: 'power3.out'
+            }
+          )
+        })
+        setTimeout(onNext, 1800)
+      }, 50)
     }
   }
 
@@ -109,6 +147,38 @@ export default function LayersPage({ onNext, onPrev }: Props) {
 
   return (
     <div ref={container} className="card" style={{ background: '#e6dbfb', minHeight: '100vh', position: 'relative', overflow: 'hidden' }}>
+      
+      {/* Falling Confetti Paper Wraps */}
+      <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none', zIndex: 0 }}>
+        {CONFETTI_DATA.map(p => (
+          <div key={p.id} style={{
+            position: 'absolute',
+            left: `${p.x}%`,
+            top: -60,
+            width: p.shape === 'rect' ? p.size * 2 : p.size,
+            height: p.size,
+            borderRadius: p.shape === 'circle' ? '50%' : 2,
+            background: p.color,
+            opacity: 0.85,
+            animation: `confettiFall ${p.duration}s ${p.delay}s linear infinite`,
+            transform: `rotate(${p.rotation}deg)`
+          }} />
+        ))}
+      </div>
+
+      {/* Burst Confetti (on Finish) */}
+      <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 20 }}>
+        {bursts.map(b => (
+          <div key={b.id} className={`burst-${b.id}`} style={{
+            position: 'absolute', top: 0, left: 0,
+            width: b.shape === 'rect' ? 24 : 14,
+            height: 14,
+            borderRadius: b.shape === 'circle' ? '50%' : 2,
+            background: b.color,
+            opacity: 0
+          }} />
+        ))}
+      </div>
       
       {/* 3JS Background Elements */}
       <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 0 }}>

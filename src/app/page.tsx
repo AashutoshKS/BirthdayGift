@@ -5,14 +5,12 @@ import LandingPage from '@/components/LandingPage'
 import LayersPage from '@/components/LayersPage'
 import GiftRoomPage from '@/components/GiftRoomPage'
 import FutureSelfPage from '@/components/FutureSelfPage'
-import TimelinePage from '@/components/TimelinePage'
 import FinalSurprisePage from '@/components/FinalSurprisePage'
-import CelebrationPage from '@/components/CelebrationPage'
 
 export default function Home() {
   const [currentPage, setCurrentPage] = useState(0)
 
-  const next = () => setCurrentPage(p => Math.min(p + 1, 6))
+  const next = () => setCurrentPage(p => Math.min(p + 1, 4))
   const prev = () => setCurrentPage(p => Math.max(p - 1, 0))
   const goTo = (n: number) => setCurrentPage(n)
 
@@ -22,7 +20,6 @@ export default function Home() {
     <GiftRoomPage key={2} onNext={next} onPrev={prev} />,
     <FutureSelfPage key={3} onNext={next} onPrev={prev} />,
     <FinalSurprisePage key={4} onNext={next} onPrev={prev} />,
-    <CelebrationPage key={5} onPrev={prev} goTo={goTo} />,
   ]
 
   return (
