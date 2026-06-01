@@ -29,6 +29,7 @@ export default function CandleGatewayPage({ onUnlock, playMusic }: GatewayProps)
   const heartbeatAudioRef = useRef<HTMLAudioElement | null>(null)
   const [qrUrl, setQrUrl] = useState('')
   const [showQrModal, setShowQrModal] = useState(false)
+  const [qrStep, setQrStep] = useState(1)
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -410,7 +411,7 @@ export default function CandleGatewayPage({ onUnlock, playMusic }: GatewayProps)
 
             {qrUrl && (
               <button 
-                onClick={() => setShowQrModal(true)}
+                onClick={() => { setQrStep(1); setShowQrModal(true); }}
                 title="Scan QR Code to open on mobile"
                 style={{
                   background: 'rgba(253, 211, 77, 0.1)',
@@ -630,18 +631,19 @@ export default function CandleGatewayPage({ onUnlock, playMusic }: GatewayProps)
           style={{
             position: 'absolute',
             inset: 0,
-            background: 'rgba(10, 5, 22, 0.85)',
-            backdropFilter: 'blur(12px)',
+            zIndex: 1000,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            zIndex: 100
+            background: 'rgba(10, 5, 22, 0.85)',
+            backdropFilter: 'blur(12px)'
           }}
           onClick={() => setShowQrModal(false)}
         >
           <div 
             onClick={(e) => e.stopPropagation()}
             style={{
+              position: 'relative',
               background: 'linear-gradient(135deg, #1f132e 0%, #11091b 100%)',
               border: '1px solid rgba(253, 211, 77, 0.3)',
               borderRadius: 24,
@@ -652,48 +654,116 @@ export default function CandleGatewayPage({ onUnlock, playMusic }: GatewayProps)
               boxShadow: '0 20px 50px rgba(0, 0, 0, 0.6)'
             }}
           >
-            <div style={{ fontSize: 44, marginBottom: 12 }}>📱✨</div>
-            <h3 style={{ fontFamily: 'Caveat, cursive', fontSize: 32, color: '#fcd34d', margin: '0 0 12px 0' }}>
-              Scan QR Code
-            </h3>
-            <p style={{ fontSize: 14, color: 'rgba(255, 255, 255, 0.7)', lineHeight: 1.5, margin: '0 0 24px 0' }}>
-              Scan this QR code to open the website directly on your mobile device:
-            </p>
+            {qrStep === 1 && (
+              <div>
+                <div style={{ fontSize: 44, marginBottom: 12 }}>📱✨</div>
+                <h3 style={{ fontFamily: 'Caveat, cursive', fontSize: 32, color: '#fcd34d', margin: '0 0 12px 0' }}>
+                  Mobile Access
+                </h3>
+                <p style={{ fontSize: 16, color: '#e8ddd0', lineHeight: 1.6, margin: '0 0 28px 0', fontWeight: 600 }}>
+                  get access in ur phone directly.. scan kro qr ko..
+                </p>
+                <button 
+                  onClick={() => setQrStep(2)}
+                  style={{
+                    width: '100%',
+                    background: 'linear-gradient(135deg, #fcd34d, #d97706)',
+                    border: 'none',
+                    color: '#11091b',
+                    borderRadius: 12,
+                    padding: '12px 0',
+                    fontWeight: 800,
+                    cursor: 'pointer',
+                    boxShadow: '0 4px 15px rgba(253, 211, 77, 0.3)'
+                  }}
+                >
+                  Scan QR Code 📸
+                </button>
+              </div>
+            )}
 
-            <div style={{
-              background: '#1f0b30',
-              padding: 16,
-              borderRadius: 16,
-              display: 'inline-block',
-              border: '1.5px solid rgba(253, 211, 77, 0.2)',
-              marginBottom: 24
-            }}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img 
-                src={`https://api.qrserver.com/v1/create-qr-code/?data=${encodeURIComponent(qrUrl)}&format=svg&qzone=1&color=fcd34d&bgcolor=1f0b30`} 
-                alt="QR Code to website URL"
-                style={{ width: 180, height: 180, display: 'block' }}
-              />
-            </div>
+            {qrStep === 2 && (
+              <div>
+                <div style={{ fontSize: 44, marginBottom: 12 }}>🙄🤦‍♀️</div>
+                <h3 style={{ fontFamily: 'Caveat, cursive', fontSize: 34, color: '#ff7b9a', margin: '0 0 16px 0', fontWeight: 700 }}>
+                  Arey Yaar!
+                </h3>
+                <p style={{ 
+                  fontFamily: 'Nunito, sans-serif', 
+                  fontSize: 18, 
+                  color: '#fff', 
+                  lineHeight: 1.6, 
+                  margin: '0 0 28px 0', 
+                  fontWeight: 700,
+                  textShadow: '0 2px 10px rgba(255,123,154,0.3)' 
+                }}>
+                  SABR naam ki cheez hi nhi.. kese kese loog hai 🙄
+                </p>
+                <button 
+                  onClick={() => setQrStep(3)}
+                  style={{
+                    width: '100%',
+                    background: 'linear-gradient(135deg, #ff7b9a, #d04060)',
+                    border: 'none',
+                    color: '#fff',
+                    borderRadius: 12,
+                    padding: '12px 0',
+                    fontWeight: 800,
+                    cursor: 'pointer',
+                    boxShadow: '0 4px 15px rgba(255, 123, 154, 0.4)'
+                  }}
+                >
+                  Aree sorry, QR dikhao! 📱
+                </button>
+              </div>
+            )}
 
-            <div>
-              <button 
-                onClick={() => setShowQrModal(false)}
-                style={{
-                  width: '100%',
-                  background: 'linear-gradient(135deg, #fcd34d, #d97706)',
-                  border: 'none',
-                  color: '#11091b',
-                  borderRadius: 12,
-                  padding: '12px 0',
-                  fontWeight: 800,
-                  cursor: 'pointer',
-                  boxShadow: '0 4px 15px rgba(253, 211, 77, 0.3)'
-                }}
-              >
-                Close
-              </button>
-            </div>
+            {qrStep === 3 && (
+              <div>
+                <div style={{ fontSize: 44, marginBottom: 12 }}>🎉📱</div>
+                <h3 style={{ fontFamily: 'Caveat, cursive', fontSize: 32, color: '#fcd34d', margin: '0 0 12px 0' }}>
+                  Scan to Open
+                </h3>
+                <p style={{ fontSize: 14, color: 'rgba(255, 255, 255, 0.7)', lineHeight: 1.5, margin: '0 0 24px 0' }}>
+                  Acha thik hai, scan here:
+                </p>
+
+                <div style={{
+                  background: '#1f0b30',
+                  padding: 16,
+                  borderRadius: 16,
+                  display: 'inline-block',
+                  border: '1.5px solid rgba(253, 211, 77, 0.2)',
+                  marginBottom: 24
+                }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img 
+                    src={`https://api.qrserver.com/v1/create-qr-code/?data=${encodeURIComponent(qrUrl)}&format=svg&qzone=1&color=fcd34d&bgcolor=1f0b30`} 
+                    alt="QR Code to website URL"
+                    style={{ width: 180, height: 180, display: 'block' }}
+                  />
+                </div>
+
+                <div>
+                  <button 
+                    onClick={() => setShowQrModal(false)}
+                    style={{
+                      width: '100%',
+                      background: 'linear-gradient(135deg, #fcd34d, #d97706)',
+                      border: 'none',
+                      color: '#11091b',
+                      borderRadius: 12,
+                      padding: '12px 0',
+                      fontWeight: 800,
+                      cursor: 'pointer',
+                      boxShadow: '0 4px 15px rgba(253, 211, 77, 0.3)'
+                    }}
+                  >
+                    Close
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}
