@@ -60,7 +60,7 @@ function Window3D({ isOpened, isActive, onClick }: any) {
 
 function TeddyBear3D({ isFallen, isOpened, isActive, onClick }: any) {
   const { posY, rotZ, scale } = useSpring({
-    posY:  isFallen ? -0.55 : 0.05,
+    posY:  isFallen ? 0.35 : 0.05,
     rotZ:  isFallen ? -Math.PI / 2 : 0,
     scale: isOpened ? 0.88 : 0.75,
     config: isFallen
@@ -229,16 +229,16 @@ function Table3D({ children, position }: any) {
 }
 
 function Laptop3D({ isGlowing, onClick, isOpened, isActive }: any) {
-  const emissiveMaterialRef = useRef<THREE.MeshStandardMaterial>(null)
-  
-  useEffect(() => {
-    if (emissiveMaterialRef.current) {
-      gsap.to(emissiveMaterialRef.current, {
-        emissiveIntensity: isGlowing ? 4.0 : 0.2,
-        duration: 0.8, ease: 'power2.out'
-      })
-    }
-  }, [isGlowing])
+  const { screenRot } = useSpring({
+    screenRot: isOpened ? -Math.PI / 6 : Math.PI / 2,
+    config: { tension: 120, friction: 16 }
+  })
+
+  const { emissiveIntensity } = useSpring({
+    emissiveIntensity: (isOpened && isGlowing) ? 2.5 : 0.0,
+    delay: isOpened ? 500 : 0,
+    config: { tension: 100, friction: 18 }
+  })
 
   const heartShape = useMemo(() => {
     const s = new THREE.Shape()
@@ -263,20 +263,22 @@ function Laptop3D({ isGlowing, onClick, isOpened, isActive }: any) {
         <meshStandardMaterial color="#1a202c" roughness={0.9} />
       </mesh>
       
-      <group position={[0, 0.02, -0.38]} rotation={[-Math.PI / 6, 0, 0]}>
+      <animated.group position={[0, 0.025, -0.38]} rotation-x={screenRot}>
         <mesh position={[0, 0.4, 0]} castShadow>
           <boxGeometry args={[1.2, 0.8, 0.03]} />
           <meshStandardMaterial color="#e0e5eb" roughness={0.2} metalness={0.7} />
         </mesh>
-        <mesh position={[0, 0.4, 0.02]}>
+        <mesh position={[0, 0.4, 0.016]}>
           <planeGeometry args={[1.1, 0.7]} />
-          <meshStandardMaterial ref={emissiveMaterialRef} color="#0a192f" emissive="#ffadc0" emissiveIntensity={0.2} />
+          <animated.meshStandardMaterial color="#0a192f" emissive="#ffadc0" emissiveIntensity={emissiveIntensity} />
         </mesh>
-        <mesh position={[-0.05, 0.3, 0.03]} scale={[0.3, 0.3, 0.3]} rotation={[0, 0, Math.PI]}>
-          <shapeGeometry args={[heartShape]} />
-          <meshBasicMaterial color="#ff4757" depthWrite={false} />
-        </mesh>
-      </group>
+        {isOpened && (
+          <mesh position={[-0.05, 0.3, 0.02]} scale={[0.3, 0.3, 0.3]} rotation={[0, 0, Math.PI]}>
+            <shapeGeometry args={[heartShape]} />
+            <meshBasicMaterial color="#ff4757" depthWrite={false} />
+          </mesh>
+        )}
+      </animated.group>
       <Hotspot3D position={[0, 0.8, -0.2]} emoji="💻" isOpened={isOpened} isActive={isActive} onClick={onClick} />
     </group>
   )
