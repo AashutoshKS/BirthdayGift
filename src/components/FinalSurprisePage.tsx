@@ -1,5 +1,5 @@
 'use client'
-import { useRef, useEffect, useMemo } from 'react'
+import { useRef, useEffect, useMemo, useState } from 'react'
 import gsap from 'gsap'
 
 interface Props { onNext: () => void; onPrev: () => void }
@@ -34,6 +34,28 @@ export default function FinalSurprisePage({ onNext, onPrev }: Props) {
   const containerRef = useRef<HTMLDivElement>(null)
   const cardRef = useRef<HTMLDivElement>(null)
   const lightsRef = useRef<SVGSVGElement>(null)
+  const modalRef = useRef<HTMLDivElement>(null)
+  const [showModal, setShowModal] = useState(false)
+
+  const handleSurpriseClick = () => {
+    setShowModal(true)
+    // Animate the modal in
+    setTimeout(() => {
+      if (!modalRef.current) return
+      gsap.fromTo(modalRef.current,
+        { scale: 0.6, opacity: 0, y: 40 },
+        { scale: 1, opacity: 1, y: 0, duration: 0.55, ease: 'back.out(1.8)' }
+      )
+    }, 10)
+  }
+
+  const handleCloseModal = () => {
+    if (!modalRef.current) return
+    gsap.to(modalRef.current, {
+      scale: 0.7, opacity: 0, y: 30, duration: 0.3, ease: 'back.in(1.5)',
+      onComplete: () => setShowModal(false)
+    })
+  }
 
   // Generate deterministic but random-looking glitter positions
   const glitter = useMemo(() => Array.from({ length: 45 }, (_, i) => ({
@@ -205,7 +227,7 @@ export default function FinalSurprisePage({ onNext, onPrev }: Props) {
 
         {/* Overlapping Pill Button */}
         <button 
-          onClick={onNext}
+          onClick={handleSurpriseClick}
           style={{
             position: 'absolute',
             bottom: -24, 
@@ -251,6 +273,81 @@ export default function FinalSurprisePage({ onNext, onPrev }: Props) {
       >
         ← Back
       </button>
+
+      {/* NO-SURPRISE MODAL */}
+      {showModal && (
+        <div style={{
+          position: 'absolute', inset: 0, zIndex: 50,
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          background: 'rgba(30, 0, 50, 0.65)',
+          backdropFilter: 'blur(6px)'
+        }} onClick={handleCloseModal}>
+          <div
+            ref={modalRef}
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              position: 'relative',
+              background: 'linear-gradient(145deg, #2a0040, #3d0060)',
+              border: '1.5px solid rgba(200, 140, 255, 0.35)',
+              borderRadius: 24,
+              padding: '48px 44px 40px',
+              maxWidth: 460,
+              width: '90vw',
+              textAlign: 'center',
+              boxShadow: '0 30px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(200,140,255,0.1), inset 0 1px 0 rgba(255,255,255,0.08)'
+            }}
+          >
+            {/* Emoji top */}
+            <div style={{ fontSize: 56, marginBottom: 18, lineHeight: 1 }}>😈</div>
+            
+            {/* Title */}
+            <h3 style={{
+              fontFamily: 'Caveat, cursive',
+              fontSize: 38,
+              color: '#e8b4ff',
+              margin: '0 0 16px',
+              fontWeight: 700,
+              letterSpacing: '0.5px'
+            }}>
+              noo there is no surprise!
+            </h3>
+
+            {/* Message */}
+            <p style={{
+              fontFamily: 'Nunito, sans-serif',
+              fontSize: 18,
+              color: '#d4a8f0',
+              lineHeight: 1.7,
+              margin: '0 0 32px',
+              fontWeight: 600
+            }}>
+              baaki ke baad me lena surprises...<br />
+              <span style={{ color: '#f0c0ff', fontStyle: 'italic' }}>that&apos;s it for now!</span> muehehehehe 😏
+            </p>
+
+            {/* Divider */}
+            <div style={{ width: 60, height: 2, background: 'linear-gradient(90deg, transparent, #b06adf, transparent)', margin: '0 auto 28px' }} />
+
+            {/* Close button */}
+            <button
+              onClick={handleCloseModal}
+              style={{
+                background: 'linear-gradient(90deg, #b062c9, #8a3db0)',
+                color: 'white', border: 'none', borderRadius: 30,
+                padding: '13px 36px', fontSize: 16, fontWeight: 800,
+                fontFamily: 'Nunito, sans-serif', cursor: 'pointer',
+                boxShadow: '0 8px 22px rgba(136, 59, 163, 0.5)',
+                transition: 'transform 0.2s, box-shadow 0.2s',
+                marginRight: 12
+              }}
+              onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 12px 28px rgba(136,59,163,0.6)' }}
+              onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 8px 22px rgba(136,59,163,0.5)' }}
+            >
+              okay fine 🙄
+            </button>
+          </div>
+        </div>
+      )}
 
       <style>{`
         @keyframes twinkle {
