@@ -700,7 +700,7 @@ export default function CandleGatewayPage({ onUnlock, playMusic }: GatewayProps)
                   SABR naam ki cheez hi nhi.. kese kese loog hai 🙄
                 </p>
                 <button 
-                  onClick={() => setQrStep(3)}
+                  onClick={() => setShowQrModal(false)}
                   style={{
                     width: '100%',
                     background: 'linear-gradient(135deg, #ff7b9a, #d04060)',
@@ -713,55 +713,8 @@ export default function CandleGatewayPage({ onUnlock, playMusic }: GatewayProps)
                     boxShadow: '0 4px 15px rgba(255, 123, 154, 0.4)'
                   }}
                 >
-                  Aree sorry, QR dikhao! 📱
+                  chlo wapas jaao 🙄
                 </button>
-              </div>
-            )}
-
-            {qrStep === 3 && (
-              <div>
-                <div style={{ fontSize: 44, marginBottom: 12 }}>🎉📱</div>
-                <h3 style={{ fontFamily: 'Caveat, cursive', fontSize: 32, color: '#fcd34d', margin: '0 0 12px 0' }}>
-                  Scan to Open
-                </h3>
-                <p style={{ fontSize: 14, color: 'rgba(255, 255, 255, 0.7)', lineHeight: 1.5, margin: '0 0 24px 0' }}>
-                  Acha thik hai, scan here:
-                </p>
-
-                <div style={{
-                  background: '#1f0b30',
-                  padding: 16,
-                  borderRadius: 16,
-                  display: 'inline-block',
-                  border: '1.5px solid rgba(253, 211, 77, 0.2)',
-                  marginBottom: 24
-                }}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img 
-                    src={`https://api.qrserver.com/v1/create-qr-code/?data=${encodeURIComponent(qrUrl)}&format=svg&qzone=1&color=fcd34d&bgcolor=1f0b30`} 
-                    alt="QR Code to website URL"
-                    style={{ width: 180, height: 180, display: 'block' }}
-                  />
-                </div>
-
-                <div>
-                  <button 
-                    onClick={() => setShowQrModal(false)}
-                    style={{
-                      width: '100%',
-                      background: 'linear-gradient(135deg, #fcd34d, #d97706)',
-                      border: 'none',
-                      color: '#11091b',
-                      borderRadius: 12,
-                      padding: '12px 0',
-                      fontWeight: 800,
-                      cursor: 'pointer',
-                      boxShadow: '0 4px 15px rgba(253, 211, 77, 0.3)'
-                    }}
-                  >
-                    Close
-                  </button>
-                </div>
               </div>
             )}
           </div>
