@@ -35,16 +35,17 @@ export default function FinalSurprisePage({ onNext, onPrev }: Props) {
   const cardRef = useRef<HTMLDivElement>(null)
   const lightsRef = useRef<SVGSVGElement>(null)
   const modalRef = useRef<HTMLDivElement>(null)
+  const endingRef = useRef<HTMLDivElement>(null)
   const [showModal, setShowModal] = useState(false)
+  const [showEnding, setShowEnding] = useState(false)
 
   const handleSurpriseClick = () => {
     setShowModal(true)
-    // Animate the modal in
     setTimeout(() => {
       if (!modalRef.current) return
       gsap.fromTo(modalRef.current,
-        { scale: 0.6, opacity: 0, y: 40 },
-        { scale: 1, opacity: 1, y: 0, duration: 0.55, ease: 'back.out(1.8)' }
+        { scale: 0.5, opacity: 0, y: 60, rotateZ: -3 },
+        { scale: 1, opacity: 1, y: 0, rotateZ: 0, duration: 0.65, ease: 'back.out(2)' }
       )
     }, 10)
   }
@@ -52,8 +53,21 @@ export default function FinalSurprisePage({ onNext, onPrev }: Props) {
   const handleCloseModal = () => {
     if (!modalRef.current) return
     gsap.to(modalRef.current, {
-      scale: 0.7, opacity: 0, y: 30, duration: 0.3, ease: 'back.in(1.5)',
-      onComplete: () => setShowModal(false)
+      scale: 0.6, opacity: 0, y: -40, rotateZ: 3, duration: 0.35, ease: 'back.in(1.5)',
+      onComplete: () => {
+        setShowModal(false)
+        setShowEnding(true)
+        setTimeout(() => {
+          if (!endingRef.current) return
+          // Entrance: fade in the whole ending screen
+          gsap.fromTo(endingRef.current, { opacity: 0 }, { opacity: 1, duration: 0.6, ease: 'power2.out' })
+          // Stagger child elements in
+          gsap.fromTo('.ending-line', 
+            { opacity: 0, y: 30 }, 
+            { opacity: 1, y: 0, duration: 0.7, stagger: 0.18, ease: 'back.out(1.4)', delay: 0.3 }
+          )
+        }, 10)
+      }
     })
   }
 
@@ -274,80 +288,228 @@ export default function FinalSurprisePage({ onNext, onPrev }: Props) {
         ← Back
       </button>
 
-      {/* NO-SURPRISE MODAL */}
+      {/* UPGRADED NO-SURPRISE MODAL */}
       {showModal && (
         <div style={{
           position: 'absolute', inset: 0, zIndex: 50,
           display: 'flex', alignItems: 'center', justifyContent: 'center',
-          background: 'rgba(30, 0, 50, 0.65)',
-          backdropFilter: 'blur(6px)'
+          background: 'rgba(10, 0, 30, 0.75)',
+          backdropFilter: 'blur(10px)'
         }} onClick={handleCloseModal}>
           <div
             ref={modalRef}
             onClick={(e) => e.stopPropagation()}
             style={{
               position: 'relative',
-              background: 'linear-gradient(145deg, #2a0040, #3d0060)',
-              border: '1.5px solid rgba(200, 140, 255, 0.35)',
-              borderRadius: 24,
-              padding: '48px 44px 40px',
-              maxWidth: 460,
+              background: 'linear-gradient(145deg, #1a0030 0%, #2e0050 50%, #1a0030 100%)',
+              border: '1px solid rgba(200, 120, 255, 0.25)',
+              borderRadius: 28,
+              padding: '52px 48px 44px',
+              maxWidth: 480,
               width: '90vw',
               textAlign: 'center',
-              boxShadow: '0 30px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(200,140,255,0.1), inset 0 1px 0 rgba(255,255,255,0.08)'
+              boxShadow: '0 0 0 1px rgba(180,100,255,0.12), 0 40px 100px rgba(0,0,0,0.7), 0 0 80px rgba(160,60,255,0.15)',
+              overflow: 'hidden'
             }}
           >
-            {/* Emoji top */}
-            <div style={{ fontSize: 56, marginBottom: 18, lineHeight: 1 }}>😈</div>
-            
+            {/* Glow blob behind */}
+            <div style={{ position: 'absolute', top: -60, left: '50%', transform: 'translateX(-50%)', width: 300, height: 200, background: 'radial-gradient(ellipse, rgba(180,60,255,0.25) 0%, transparent 70%)', pointerEvents: 'none' }} />
+
+            {/* Emoji */}
+            <div style={{ fontSize: 64, marginBottom: 20, lineHeight: 1, filter: 'drop-shadow(0 0 20px rgba(255,100,255,0.6))' }}>😈</div>
+
             {/* Title */}
             <h3 style={{
               fontFamily: 'Caveat, cursive',
-              fontSize: 38,
-              color: '#e8b4ff',
-              margin: '0 0 16px',
+              fontSize: 42,
+              background: 'linear-gradient(135deg, #e8a4ff, #ff80cc, #c060ff)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              backgroundClip: 'text',
+              margin: '0 0 14px',
               fontWeight: 700,
-              letterSpacing: '0.5px'
+              letterSpacing: '0.5px',
+              lineHeight: 1.1
             }}>
               noo there is no surprise!
             </h3>
 
-            {/* Message */}
+            {/* Subtitle */}
             <p style={{
               fontFamily: 'Nunito, sans-serif',
-              fontSize: 18,
-              color: '#d4a8f0',
-              lineHeight: 1.7,
-              margin: '0 0 32px',
+              fontSize: 17,
+              color: 'rgba(220,170,255,0.9)',
+              lineHeight: 1.75,
+              margin: '0 0 30px',
               fontWeight: 600
             }}>
               baaki ke baad me lena surprises...<br />
-              <span style={{ color: '#f0c0ff', fontStyle: 'italic' }}>that&apos;s it for now!</span> muehehehehe 😏
+              <span style={{ color: '#f0aaff', fontStyle: 'italic', fontWeight: 700 }}>that&apos;s it for now!</span>&nbsp; muehehehehe 😏
             </p>
 
-            {/* Divider */}
-            <div style={{ width: 60, height: 2, background: 'linear-gradient(90deg, transparent, #b06adf, transparent)', margin: '0 auto 28px' }} />
+            {/* Glowing divider */}
+            <div style={{ position: 'relative', margin: '0 auto 28px', width: 120, height: 1 }}>
+              <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, transparent, #d060ff, transparent)' }} />
+              <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, transparent, #d060ff, transparent)', filter: 'blur(4px)', opacity: 0.6 }} />
+            </div>
 
-            {/* Close button */}
+            {/* Button */}
             <button
               onClick={handleCloseModal}
               style={{
-                background: 'linear-gradient(90deg, #b062c9, #8a3db0)',
-                color: 'white', border: 'none', borderRadius: 30,
-                padding: '13px 36px', fontSize: 16, fontWeight: 800,
+                background: 'linear-gradient(135deg, #c060e0, #9030b0, #c060e0)',
+                backgroundSize: '200% 200%',
+                color: 'white', border: 'none', borderRadius: 50,
+                padding: '14px 42px', fontSize: 17, fontWeight: 800,
                 fontFamily: 'Nunito, sans-serif', cursor: 'pointer',
-                boxShadow: '0 8px 22px rgba(136, 59, 163, 0.5)',
+                boxShadow: '0 8px 30px rgba(180,60,255,0.5), inset 0 1px 0 rgba(255,255,255,0.2)',
                 transition: 'transform 0.2s, box-shadow 0.2s',
-                marginRight: 12
+                letterSpacing: '0.3px'
               }}
-              onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 12px 28px rgba(136,59,163,0.6)' }}
-              onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 8px 22px rgba(136,59,163,0.5)' }}
+              onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-3px) scale(1.03)'; e.currentTarget.style.boxShadow = '0 14px 36px rgba(180,60,255,0.65), inset 0 1px 0 rgba(255,255,255,0.2)' }}
+              onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0) scale(1)'; e.currentTarget.style.boxShadow = '0 8px 30px rgba(180,60,255,0.5), inset 0 1px 0 rgba(255,255,255,0.2)' }}
             >
               okay fine 🙄
             </button>
           </div>
         </div>
       )}
+
+      {/* CINEMATIC ENDING SCREEN */}
+      {showEnding && (
+        <div
+          ref={endingRef}
+          style={{
+            position: 'absolute', inset: 0, zIndex: 60,
+            background: 'radial-gradient(ellipse at 50% 40%, #0d001a 0%, #050008 100%)',
+            display: 'flex', flexDirection: 'column',
+            alignItems: 'center', justifyContent: 'center',
+            opacity: 0
+          }}
+        >
+          {/* Star field */}
+          {Array.from({ length: 60 }).map((_, i) => (
+            <div key={i} className="ending-star" style={{
+              position: 'absolute',
+              left: `${(i * 17.7) % 100}%`,
+              top: `${(i * 13.3) % 100}%`,
+              width: i % 4 === 0 ? 3 : 1.5,
+              height: i % 4 === 0 ? 3 : 1.5,
+              borderRadius: '50%',
+              background: i % 3 === 0 ? '#e8c0ff' : '#ffffff',
+              opacity: 0.2 + (i % 5) * 0.12,
+              animation: `twinkle ${1.5 + (i % 4) * 0.8}s ${(i % 5) * 0.3}s ease-in-out infinite alternate`
+            }} />
+          ))}
+
+          {/* Glow orb */}
+          <div style={{
+            position: 'absolute', top: '30%', left: '50%', transform: 'translate(-50%, -50%)',
+            width: 500, height: 350,
+            background: 'radial-gradient(ellipse, rgba(160,40,255,0.18) 0%, transparent 70%)',
+            pointerEvents: 'none'
+          }} />
+
+          {/* THE END text */}
+          <div style={{ position: 'relative', zIndex: 2, textAlign: 'center', padding: '0 32px' }}>
+
+            <div className="ending-line" style={{ opacity: 0, marginBottom: 6 }}>
+              <span style={{ fontFamily: 'Caveat, cursive', fontSize: 'clamp(16px, 2vw, 20px)', color: 'rgba(200,150,255,0.6)', letterSpacing: '0.4em', textTransform: 'uppercase' }}>
+                — fin —
+              </span>
+            </div>
+
+            <h1 className="ending-line" style={{
+              opacity: 0,
+              fontFamily: 'Caveat, cursive',
+              fontSize: 'clamp(60px, 10vw, 100px)',
+              lineHeight: 1,
+              margin: '0 0 4px',
+              background: 'linear-gradient(135deg, #ffffff 0%, #e0aaff 40%, #c060ff 70%, #9030d0 100%)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              backgroundClip: 'text',
+              filter: 'drop-shadow(0 0 30px rgba(200,80,255,0.4))'
+            }}>
+              THE END.
+            </h1>
+
+            <p className="ending-line" style={{
+              opacity: 0,
+              fontFamily: 'Caveat, cursive',
+              fontSize: 'clamp(20px, 3vw, 30px)',
+              color: 'rgba(220,170,255,0.8)',
+              margin: '4px 0 44px',
+              fontStyle: 'italic'
+            }}>
+              ...or maybe just the beginning?
+            </p>
+
+            {/* Glowing line separator */}
+            <div className="ending-line" style={{ opacity: 0, position: 'relative', margin: '0 auto 40px', width: 200, height: 1 }}>
+              <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, transparent, rgba(200,100,255,0.7), transparent)' }} />
+              <div style={{ position: 'absolute', inset: 0, filter: 'blur(5px)', background: 'linear-gradient(90deg, transparent, rgba(200,100,255,0.5), transparent)' }} />
+            </div>
+
+            <p className="ending-line" style={{
+              opacity: 0,
+              fontFamily: 'Nunito, sans-serif',
+              fontSize: 'clamp(15px, 2vw, 19px)',
+              color: 'rgba(200,160,255,0.75)',
+              margin: '0 0 10px',
+              fontWeight: 600
+            }}>
+              just don&apos;t waste yo time in thanking me..
+            </p>
+
+            <p className="ending-line" style={{
+              opacity: 0,
+              fontFamily: 'Caveat, cursive',
+              fontSize: 'clamp(26px, 4vw, 38px)',
+              color: '#f0c0ff',
+              margin: '0 0 52px',
+              fontWeight: 700
+            }}>
+              cheers to the day! 🥂✨
+            </p>
+
+            {/* Restart button */}
+            <div className="ending-line" style={{ opacity: 0 }}>
+              <button
+                onClick={() => window.location.reload()}
+                style={{
+                  background: 'transparent',
+                  border: '1.5px solid rgba(200,100,255,0.4)',
+                  borderRadius: 50,
+                  padding: '12px 36px',
+                  color: 'rgba(210,150,255,0.8)',
+                  fontFamily: 'Nunito, sans-serif',
+                  fontSize: 15, fontWeight: 700,
+                  cursor: 'pointer',
+                  transition: 'all 0.25s',
+                  letterSpacing: '0.05em'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.background = 'rgba(200,100,255,0.12)'
+                  e.currentTarget.style.borderColor = 'rgba(200,100,255,0.7)'
+                  e.currentTarget.style.color = '#e8b0ff'
+                  e.currentTarget.style.transform = 'translateY(-2px)'
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = 'transparent'
+                  e.currentTarget.style.borderColor = 'rgba(200,100,255,0.4)'
+                  e.currentTarget.style.color = 'rgba(210,150,255,0.8)'
+                  e.currentTarget.style.transform = 'translateY(0)'
+                }}
+              >
+                ↺ &nbsp;relive the journey
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+
 
       <style>{`
         @keyframes twinkle {
