@@ -189,13 +189,11 @@ export default function FutureSelfPage({ onNext, onPrev, playSFX }: Props) {
 
   return (
     <div ref={containerRef} className="card" onClick={spawnBurst} style={{ 
-      position: 'fixed',
-      top: 0, left: 0, width: '100vw', height: '100vh',
       background: 'radial-gradient(ellipse at 60% 40%, #fff1f4 0%, #fce8f0 60%, #f8dff0 100%)',
-      overflow: 'hidden',
       display: 'flex',
       flexDirection: 'column',
       alignItems: 'center',
+      padding: '40px 24px 120px 24px'
     }}>
       {/* Click burst particles */}
       {bursts.map(b => (
@@ -293,10 +291,12 @@ export default function FutureSelfPage({ onNext, onPrev, playSFX }: Props) {
       {/* Envelope Stage — fills remaining space, centers the envelope */}
       <div style={{ 
         flex: 1,
+        minHeight: 460,
         position: 'relative', width: '100%',
         display: 'flex', justifyContent: 'center', alignItems: 'center',
         zIndex: 5,
-        pointerEvents: 'none'
+        pointerEvents: 'none',
+        margin: '20px 0'
       }}>
         {/* 
           ARCHITECTURE:

@@ -2,7 +2,7 @@
 
 import React, { useRef } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { PerspectiveCamera, Environment, Float, Sparkles } from '@react-three/drei'
+import { PerspectiveCamera, Float, Sparkles } from '@react-three/drei'
 import * as THREE from 'three'
 
 function IcingDrips({ radius, y, color }: { radius: number; y: number; color: string }) {
@@ -140,13 +140,12 @@ export default function Cake3D() {
     <div style={{ width: '100%', height: '100%', position: 'absolute', top: 0, left: 0, pointerEvents: 'none' }}>
       <Canvas shadows dpr={[1, 2]}>
         <PerspectiveCamera makeDefault position={[0, 1.5, 12]} fov={45} />
-        <ambientLight intensity={0.6} />
-        <directionalLight position={[5, 8, 5]} intensity={1.5} castShadow shadow-mapSize={[1024, 1024]} />
-        <directionalLight position={[-5, 5, -5]} intensity={0.5} />
+        <ambientLight intensity={0.7} />
+        <hemisphereLight intensity={0.4} groundColor="#a07090" color="#ffffff" />
+        <directionalLight position={[5, 8, 5]} intensity={1.6} castShadow shadow-mapSize={[1024, 1024]} />
+        <directionalLight position={[-5, 5, -5]} intensity={0.6} />
         
         <CakeModel />
-        
-        <Environment preset="city" />
       </Canvas>
     </div>
   )

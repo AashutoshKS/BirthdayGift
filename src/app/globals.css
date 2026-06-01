@@ -12,7 +12,8 @@ html, body {
   min-height: 100vh;
   background: #f5ede0;
   font-family: 'DM Sans', sans-serif;
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
   margin: 0;
   padding: 0;
   -webkit-font-smoothing: antialiased;
@@ -44,22 +45,22 @@ html, body {
 /* Page transition container */
 .page-container {
   width: 100vw;
-  height: 100vh;
-  overflow: hidden;
+  min-height: 100vh;
   background: var(--warm-bg);
   position: relative;
   display: flex;
+  flex-direction: column;
 }
 
 /* Card base */
 .card {
   position: relative;
   width: 100%;
-  height: 100vh;
   min-height: 100vh;
   background: var(--cream);
   border-radius: 0;
-  overflow: hidden;
+  overflow-y: visible;
+  overflow-x: hidden;
   margin: 0;
   box-shadow: none;
 }
@@ -164,8 +165,8 @@ html, body {
 ::-webkit-scrollbar-track { background: #f5ede0; }
 ::-webkit-scrollbar-thumb { background: #d4b080; border-radius: 3px; }
 
-/* Mobile Responsive Styling (max-width: 500px) */
-@media (max-width: 500px) {
+/* Mobile Responsive Styling (max-width: 800px) */
+@media (max-width: 800px) {
   /* Layers Page note centering */
   .note-container.mobile-open {
     display: flex !important;
@@ -218,4 +219,12 @@ html, body {
     padding: 30px 20px 24px 20px !important;
     border-radius: 20px !important;
   }
+}
+
+.canvas-scroll-wrapper::-webkit-scrollbar {
+  display: none;
+}
+.canvas-scroll-wrapper {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

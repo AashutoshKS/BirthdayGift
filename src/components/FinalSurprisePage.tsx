@@ -148,10 +148,11 @@ export default function FinalSurprisePage({ onNext, onPrev, playSFX }: Props) {
 
   return (
     <div ref={containerRef} className="card" style={{ 
-      position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh',
       background: 'radial-gradient(circle at 50% 30%, #763b87 0%, #522769 50%, #301444 100%)',
-      overflow: 'hidden',
-      display: 'flex', alignItems: 'center', justifyContent: 'center'
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      padding: '80px 24px 120px 24px'
     }}>
       
       {/* Glitter Stars & Firefly Bugs */}
@@ -218,7 +219,8 @@ export default function FinalSurprisePage({ onNext, onPrev, playSFX }: Props) {
         boxShadow: '0 24px 60px rgba(0,0,0,0.25), inset 0 0 40px rgba(255,255,255,0.7)',
         transform: 'rotate(-2deg)', // Initial rotation, overridden by GSAP
         textAlign: 'center',
-        zIndex: 10
+        zIndex: 10,
+        margin: 'auto'
       }}>
         <h2 style={{ fontFamily: 'Caveat, cursive', fontSize: 'clamp(32px, 4vw, 42px)', color: '#3d3338', margin: '0 0 16px 0', fontWeight: 600 }}>
           One Last Thing... <span style={{ color: '#ff7b9a', fontSize: '0.85em', verticalAlign: 'middle' }}>♡</span>

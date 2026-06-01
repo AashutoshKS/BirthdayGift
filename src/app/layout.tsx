@@ -12,12 +12,12 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" style={{ width: '100%', height: '100%', overflow: 'hidden' }}>
+    <html lang="en" style={{ width: '100%', height: '100%' }}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
       </head>
-      <body style={{ width: '100%', height: '100%', overflow: 'hidden', margin: 0, padding: 0 }}>{children}</body>
+      <body style={{ width: '100%', height: '100%', margin: 0, padding: 0 }}>{children}</body>
     </html>
   )
 }

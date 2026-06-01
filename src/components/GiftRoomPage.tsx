@@ -1,12 +1,13 @@
 'use client'
 import { useState, useRef, useEffect, useMemo } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { Environment, OrbitControls, Html, Text } from '@react-three/drei'
+import { OrbitControls, Html, Text } from '@react-three/drei'
 import { useSpring, animated } from '@react-spring/three'
 import * as THREE from 'three'
 import gsap from 'gsap'
 
 interface Props { onNext: () => void; onPrev: () => void; playSFX: (url: string) => void }
+
 
 function Window3D({ isOpened, isActive, onClick }: any) {
   const { paneRotation } = useSpring({
@@ -464,6 +465,7 @@ export default function GiftRoomPage({ onNext, onPrev, playSFX }: Props) {
   // Colorful click burst particles
   const [bursts, setBursts] = useState<{id: number; startX: number; startY: number; endX: number; endY: number; color: string; size: number}[]>([])
   const burstColors = ['#ff6b9d', '#ffd93d', '#6bcb77', '#4d96ff', '#ff6b6b', '#c77dff', '#ff9f1c']
+  
 
   const spawnBurst = (e: React.MouseEvent) => {
     const newBursts = Array.from({ length: 12 }, (_, i) => {
@@ -495,10 +497,11 @@ export default function GiftRoomPage({ onNext, onPrev, playSFX }: Props) {
     return () => window.removeEventListener('resize', handleResize)
   }, [])
 
+
   const playBuzzer = (id: number) => {
     const url = (id === 3 || id === 4 || id === 6)
       ? 'https://api.memes.co.in/media/memesvideo/sound/funny-funny-correct-buzzer.mp3'
-      : 'https://api.memes.co.in/media/memesvideo/sound/db12d303-89c2-4cf7-8654-0af3e918d6ff.mp3'
+      : 'https://api.memes.co.in/media/memesvideo/sound/f07cbe66-26b2-4981-96ee-cfa9c9e5acbb_9cNwcyD.mp3'
     playSFX(url)
   }
 
@@ -581,22 +584,20 @@ export default function GiftRoomPage({ onNext, onPrev, playSFX }: Props) {
           left: 0,
           width: '100%',
           height: '100%',
-          overflowX: 'auto',
-          overflowY: 'hidden',
-          zIndex: 1,
-          WebkitOverflowScrolling: 'touch'
+          overflow: 'hidden',
+          zIndex: 1
         }}
       >
         <div style={{
-          width: isMobile ? '800px' : '100%',
+          width: '100%',
           height: '100%',
           position: 'relative'
         }}>
           {mounted && (
             <Canvas shadows camera={{ position: [0, 2.8, 6.5], fov: 48 }} style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' }}>
-              <Environment preset="city" />
-              <ambientLight intensity={0.4} />
-              <directionalLight castShadow position={[5, 5, 2]} intensity={0.5} shadow-mapSize={[1024, 1024]} />
+              <ambientLight intensity={0.6} />
+              <hemisphereLight intensity={0.35} groundColor="#403030" color="#ffffff" />
+              <directionalLight castShadow position={[5, 5, 2]} intensity={0.8} shadow-mapSize={[1024, 1024]} />
               
               <RoomArchitecture />
               
@@ -614,8 +615,8 @@ export default function GiftRoomPage({ onNext, onPrev, playSFX }: Props) {
 
               <OrbitControls 
                 enablePan={false} 
-                enableRotate={!isMobile} 
-                enableZoom={!isMobile}
+                enableRotate={true} 
+                enableZoom={true}
                 maxPolarAngle={Math.PI / 2 - 0.05} 
                 minDistance={3} 
                 maxDistance={8} 

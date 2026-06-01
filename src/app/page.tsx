@@ -14,29 +14,48 @@ export default function Home() {
   const [isUnlocked, setIsUnlocked] = useState(false)
   const [isMounted, setIsMounted] = useState(false)
   const audioRef = useRef<HTMLAudioElement | null>(null)
+  const autoPlayRef = useRef(false)
   
   const sfxCountRef = useRef(0)
   const wasPlayingRef = useRef(false)
 
   useEffect(() => {
     setIsMounted(true)
-    if (typeof window !== 'undefined') {
-      setIsUnlocked(localStorage.getItem('bday_unlocked') === 'true')
+    const unlocked = localStorage.getItem('bday_unlocked') === 'true'
+    if (unlocked) {
+      setIsUnlocked(true)
+    }
+
+    // Initialize audio on client side ONCE
+    const audio = new Audio('/rhtdm.mp3')
+    audio.loop = true
+    audio.volume = 0.4
+    audioRef.current = audio
+
+    return () => {
+      audio.pause()
     }
   }, [])
 
+  // Auto-play background music on first click if already unlocked
   useEffect(() => {
-    // Initialize audio on client side
-    audioRef.current = new Audio('/rhtdm.mp3')
-    audioRef.current.loop = true
-    audioRef.current.volume = 0.4
-    
-    return () => {
-      if (audioRef.current) {
-        audioRef.current.pause()
+    if (isUnlocked && isMounted && !isPlaying) {
+      const handleFirstClick = () => {
+        if (audioRef.current && !isPlaying) {
+          audioRef.current.play().then(() => {
+            setIsPlaying(true)
+          }).catch(err => {
+            console.log("Play on first click failed:", err)
+          })
+        }
+        window.removeEventListener('click', handleFirstClick)
+      }
+      window.addEventListener('click', handleFirstClick)
+      return () => {
+        window.removeEventListener('click', handleFirstClick)
       }
     }
-  }, [])
+  }, [isUnlocked, isMounted, isPlaying])
 
   const playSFX = (url: string) => {
     sfxCountRef.current += 1
@@ -126,6 +145,15 @@ export default function Home() {
           setIsUnlocked(true)
           localStorage.setItem('bday_unlocked', 'true')
         }} 
+        playMusic={() => {
+          if (audioRef.current) {
+            audioRef.current.play().then(() => {
+              setIsPlaying(true)
+            }).catch(err => {
+              console.log("Auto-play after unlock failed:", err)
+            })
+          }
+        }}
       />
     )
   }

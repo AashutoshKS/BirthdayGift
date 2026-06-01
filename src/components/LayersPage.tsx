@@ -163,7 +163,7 @@ export default function LayersPage({ onNext, onPrev, playSFX }: Props) {
   }
 
   return (
-    <div ref={container} className="card" style={{ background: '#e6dbfb', minHeight: '100vh', position: 'relative', overflow: 'hidden' }}>
+    <div ref={container} className="card" style={{ background: '#e6dbfb', minHeight: '100vh', position: 'relative' }}>
       
       {/* Falling Confetti Paper Wraps */}
       <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', pointerEvents: 'none', zIndex: 0 }}>
@@ -229,7 +229,7 @@ export default function LayersPage({ onNext, onPrev, playSFX }: Props) {
         justifyContent: 'center', 
         alignItems: 'center', 
         gap: 'clamp(60px, 10vw, 150px)',
-        padding: '0 40px',
+        padding: '20px 40px 140px 40px',
         flexWrap: 'wrap',
         position: 'relative',
         zIndex: 10
