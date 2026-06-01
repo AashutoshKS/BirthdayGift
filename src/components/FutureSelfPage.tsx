@@ -14,27 +14,36 @@ function Heart3D({ position, scale, color, speed }: any) {
   
   const shape = useMemo(() => {
     const s = new THREE.Shape()
-    s.moveTo(0, 0.25)
-    s.bezierCurveTo(0, 0.25, -0.2, 0.5, -0.4, 0.5)
-    s.bezierCurveTo(-0.7, 0.5, -0.7, 0.1, -0.7, 0.1)
-    s.bezierCurveTo(-0.7, -0.25, -0.4, -0.55, 0, -0.85)
-    s.bezierCurveTo(0.4, -0.55, 0.7, -0.25, 0.7, 0.1)
-    s.bezierCurveTo(0.7, 0.1, 0.7, 0.5, 0.4, 0.5)
-    s.bezierCurveTo(0.2, 0.5, 0, 0.25, 0, 0.25)
+    s.moveTo(0, 0.4)
+    s.bezierCurveTo(0, 0.4, -0.25, 0.85, -0.75, 0.85)
+    s.bezierCurveTo(-1.3, 0.85, -1.3, 0.15, -1.3, 0.15)
+    s.bezierCurveTo(-1.3, -0.45, -0.75, -1.0, 0, -1.5)
+    s.bezierCurveTo(0.75, -1.0, 1.3, -0.45, 1.3, 0.15)
+    s.bezierCurveTo(1.3, 0.15, 1.3, 0.85, 0.75, 0.85)
+    s.bezierCurveTo(0.25, 0.85, 0, 0.4, 0, 0.4)
     return s
   }, [])
 
   useFrame((state) => {
     if (meshRef.current) {
-      meshRef.current.rotation.y = state.clock.getElapsedTime() * speed * 0.5
+      meshRef.current.rotation.y = state.clock.getElapsedTime() * speed * 0.4
+      meshRef.current.rotation.x = Math.sin(state.clock.getElapsedTime() * 0.5) * 0.1
       meshRef.current.position.y = position[1] + Math.sin(state.clock.getElapsedTime() * speed + position[0]) * 0.15
     }
   })
 
   return (
     <mesh ref={meshRef} position={position} scale={scale}>
-      <extrudeGeometry args={[shape, { depth: 0.15, bevelEnabled: true, bevelSegments: 3, steps: 1, bevelSize: 0.04, bevelThickness: 0.04 }]} />
-      <meshStandardMaterial color={color} roughness={0.3} metalness={0.1} />
+      <extrudeGeometry args={[shape, { depth: 0.3, bevelEnabled: true, bevelSegments: 6, steps: 2, bevelSize: 0.1, bevelThickness: 0.1 }]} />
+      {/* Premium Glass/Metallic material */}
+      <meshPhysicalMaterial 
+        color={color} 
+        roughness={0.15} 
+        metalness={0.8}
+        clearcoat={1.0}
+        clearcoatRoughness={0.1}
+        reflectivity={1.0}
+      />
     </mesh>
   )
 }
@@ -56,149 +65,6 @@ function Star3D({ position, scale, color, speed }: any) {
       <octahedronGeometry args={[0.5, 0]} />
       <meshStandardMaterial color={color} roughness={0.2} metalness={0.8} />
     </mesh>
-  )
-}
-
-// 3D Polaroid stack on left side
-function Polaroid3D({ position, onClick }: any) {
-  const groupRef = useRef<THREE.Group>(null)
-  const [hovered, setHovered] = useState(false)
-  const { scale } = useSpring({
-    scale: hovered ? 1.1 : 1,
-    config: { tension: 220, friction: 12 }
-  })
-
-  useFrame((state) => {
-    if (groupRef.current) {
-      groupRef.current.position.y = position[1] + Math.sin(state.clock.getElapsedTime() * 1.5) * 0.08
-      groupRef.current.rotation.y = Math.sin(state.clock.getElapsedTime() * 0.5) * 0.05
-    }
-  })
-
-  return (
-    <animated.group 
-      ref={groupRef} 
-      position={position} 
-      scale={scale as any}
-      onPointerOver={(e) => { e.stopPropagation(); setHovered(true); }}
-      onPointerOut={(e) => { e.stopPropagation(); setHovered(false); }}
-      onClick={(e) => { e.stopPropagation(); onClick(e); }}
-    >
-      {/* Polaroid 1 - Back */}
-      <group rotation={[0.1, -0.2, -0.15]} position={[-0.1, 0, -0.1]}>
-        <mesh castShadow>
-          <boxGeometry args={[1.5, 1.9, 0.05]} />
-          <meshStandardMaterial color="#ffffff" roughness={0.4} />
-        </mesh>
-        <mesh position={[0, 0.15, 0.03]}>
-          <boxGeometry args={[1.3, 1.2, 0.01]} />
-          <meshStandardMaterial color="#ffafcc" roughness={0.5} />
-        </mesh>
-      </group>
-
-      {/* Polaroid 2 - Front */}
-      <group rotation={[-0.05, 0.1, 0.08]} position={[0.1, -0.15, 0.1]}>
-        <mesh castShadow>
-          <boxGeometry args={[1.5, 1.9, 0.05]} />
-          <meshStandardMaterial color="#ffffff" roughness={0.4} />
-        </mesh>
-        <mesh position={[0, 0.15, 0.03]}>
-          <boxGeometry args={[1.3, 1.2, 0.01]} />
-          <meshStandardMaterial color="#a2d2ff" roughness={0.5} />
-        </mesh>
-        <Text
-          position={[0, -0.65, 0.031]}
-          fontSize={0.16}
-          color="#333333"
-        >
-          you & me ✨
-        </Text>
-      </group>
-    </animated.group>
-  )
-}
-
-// 3D Coffee Mug & Gift Stack on right side
-function MugAndGift3D({ position, onClick }: any) {
-  const groupRef = useRef<THREE.Group>(null)
-  const [hovered, setHovered] = useState(false)
-  const { scale } = useSpring({
-    scale: hovered ? 1.1 : 1,
-    config: { tension: 220, friction: 12 }
-  })
-
-  const [steamParticles, setSteamParticles] = useState<{id: number, offset: [number, number, number], opacity: number}[]>([])
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      const id = Date.now() + Math.random()
-      setSteamParticles(prev => [
-        ...prev.filter(p => p.opacity > 0.05),
-        { id, offset: [Math.random() * 0.1 - 0.05, 0.35, Math.random() * 0.1 - 0.05], opacity: 0.6 }
-      ])
-    }, 450)
-    return () => clearInterval(interval)
-  }, [])
-
-  useFrame((state) => {
-    if (groupRef.current) {
-      groupRef.current.position.y = position[1] + Math.cos(state.clock.getElapsedTime() * 1.4) * 0.07
-      groupRef.current.rotation.y = -Math.sin(state.clock.getElapsedTime() * 0.6) * 0.05
-    }
-    setSteamParticles(prev => prev.map(p => ({
-      ...p,
-      offset: [p.offset[0] + Math.sin(state.clock.getElapsedTime() * 5 + p.id) * 0.002, p.offset[1] + 0.015, p.offset[2]],
-      opacity: p.opacity - 0.015
-    })))
-  })
-
-  return (
-    <animated.group 
-      ref={groupRef} 
-      position={position} 
-      scale={scale as any}
-      onPointerOver={(e) => { e.stopPropagation(); setHovered(true); }}
-      onPointerOut={(e) => { e.stopPropagation(); setHovered(false); }}
-      onClick={(e) => { e.stopPropagation(); onClick(e); }}
-    >
-      {/* Gift Box - Bottom */}
-      <group position={[0, -0.4, 0]} rotation={[0.1, -0.1, -0.05]}>
-        <mesh castShadow>
-          <boxGeometry args={[1.5, 1.0, 1.5]} />
-          <meshStandardMaterial color="#ffc6ff" roughness={0.3} />
-        </mesh>
-        <mesh position={[0, 0, 0.76]}>
-          <boxGeometry args={[0.2, 1.02, 0.02]} />
-          <meshStandardMaterial color="#ffd6ff" />
-        </mesh>
-        <mesh position={[0.76, 0, 0]}>
-          <boxGeometry args={[0.02, 1.02, 0.2]} />
-          <meshStandardMaterial color="#ffd6ff" />
-        </mesh>
-      </group>
-
-      {/* Coffee Mug - Top */}
-      <group position={[0.2, 0.35, 0.1]} rotation={[-0.05, 0.2, 0.05]}>
-        <mesh castShadow>
-          <cylinderGeometry args={[0.45, 0.45, 0.8, 32]} />
-          <meshStandardMaterial color="#ffafcc" roughness={0.2} />
-        </mesh>
-        <mesh position={[0.45, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
-          <torusGeometry args={[0.22, 0.08, 16, 32]} />
-          <meshStandardMaterial color="#ffafcc" roughness={0.2} />
-        </mesh>
-        <mesh position={[0, 0.36, 0]}>
-          <cylinderGeometry args={[0.4, 0.4, 0.05, 16]} />
-          <meshStandardMaterial color="#6f4e37" roughness={0.8} />
-        </mesh>
-        {steamParticles.map(p => (
-          <mesh key={p.id} position={p.offset}>
-            <sphereGeometry args={[0.08 * (p.opacity + 0.2), 8, 8]} />
-            <meshBasicMaterial color="#ffb3c1" transparent opacity={p.opacity} />
-          </mesh>
-        ))}
-      </group>
-    </animated.group>
   )
 }
 
@@ -480,21 +346,15 @@ export default function FutureSelfPage({ onNext, onPrev }: Props) {
           <pointLight position={[-4, 5, -2]} intensity={0.5} color="#ffd1dc" />
           
           {/* Floating Hearts & Stars */}
-          <Heart3D position={[-3.5, 2.0, -1]} scale={0.6} color="#ff7b93" speed={1.2} />
-          <Heart3D position={[3.2, 1.8, -1.5]} scale={0.5} color="#f687b3" speed={0.9} />
-          <Heart3D position={[-2.0, 3.0, -2.5]} scale={0.7} color="#fc8181" speed={0.7} />
-          <Heart3D position={[2.5, 3.2, -2.0]} scale={0.4} color="#ff7b93" speed={1.5} />
+          <Heart3D position={[-3.5, 2.0, -1.0]} scale={0.3} color="#ff7b93" speed={1.2} />
+          <Heart3D position={[3.2, 1.8, -1.5]} scale={0.25} color="#e63946" speed={0.9} />
+          <Heart3D position={[-2.0, -1.5, -2.5]} scale={0.35} color="#d90429" speed={0.7} />
+          <Heart3D position={[2.5, -1.8, -2.0]} scale={0.22} color="#ff4d6d" speed={1.5} />
           
           <Star3D position={[-4.5, 0.5, -2]} scale={0.6} color="#ffd700" speed={1.0} />
           <Star3D position={[4.2, 0.8, -1.5]} scale={0.5} color="#ffc6ff" speed={1.3} />
           <Star3D position={[-3.2, -2.2, -1.8]} scale={0.7} color="#ffd700" speed={0.8} />
           <Star3D position={[3.5, -2.0, -2.5]} scale={0.6} color="#e8c99a" speed={1.1} />
-
-          {/* Left Side 3D Polaroid Stack */}
-          <Polaroid3D position={[-3.0, -1.1, 0.2]} onClick={spawnBurst} />
-
-          {/* Right Side 3D Mug and Gift Stack */}
-          <MugAndGift3D position={[3.0, -1.0, 0.2]} onClick={spawnBurst} />
 
           <CameraTiltMouse />
         </Canvas>
