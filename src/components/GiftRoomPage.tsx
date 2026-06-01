@@ -8,6 +8,121 @@ import gsap from 'gsap'
 
 interface Props { onNext: () => void; onPrev: () => void }
 
+function Window3D({ isOpened, isActive, onClick }: any) {
+  const { paneRotation } = useSpring({
+    paneRotation: isOpened ? [0, Math.PI / 3, 0] : [0, 0, 0],
+    config: { tension: 120, friction: 20 }
+  })
+
+  return (
+    <group position={[-2.5, 1.8, -3.9]} onClick={(e) => { e.stopPropagation(); onClick(); }}>
+      <mesh castShadow receiveShadow>
+        <boxGeometry args={[2.2, 2.6, 0.1]} />
+        <meshStandardMaterial color="#ffffff" roughness={0.8} />
+      </mesh>
+      
+      {/* Sky behind window */}
+      <mesh position={[0, 0, 0.01]}>
+        <boxGeometry args={[2.0, 2.4, 0.12]} />
+        <meshStandardMaterial color="#8ab5d6" />
+      </mesh>
+
+      {/* Opening Right Pane */}
+      <animated.group position={[1.0, 0, 0.05]} rotation={paneRotation as any}>
+        <group position={[-0.5, 0, 0]}>
+          <mesh>
+             <boxGeometry args={[1.0, 2.4, 0.04]} />
+             <meshStandardMaterial color="#ffffff" roughness={0.1} metalness={0.9} transparent opacity={0.3} />
+          </mesh>
+          <mesh position={[0, 0, 0.02]}>
+             <boxGeometry args={[1.0, 2.4, 0.06]} />
+             <meshStandardMaterial color="#ffffff" wireframe />
+          </mesh>
+        </group>
+      </animated.group>
+
+      {/* Static Left Pane */}
+      <group position={[-0.5, 0, 0.05]}>
+        <mesh>
+           <boxGeometry args={[1.0, 2.4, 0.04]} />
+           <meshStandardMaterial color="#ffffff" roughness={0.1} metalness={0.9} transparent opacity={0.3} />
+        </mesh>
+        <mesh position={[0, 0, 0.02]}>
+           <boxGeometry args={[1.0, 2.4, 0.06]} />
+           <meshStandardMaterial color="#ffffff" wireframe />
+        </mesh>
+      </group>
+
+      <Hotspot3D position={[0, -1.6, 0.2]} emoji="🪟" isOpened={isOpened} isActive={isActive} onClick={onClick} />
+    </group>
+  )
+}
+
+function TeddyBear3D({ isOpened, isActive, onClick }: any) {
+  const { scale } = useSpring({
+    scale: isOpened ? 1.1 : 1,
+    config: { tension: 300, friction: 10 }
+  })
+
+  return (
+    <animated.group position={[-2.2, 0.05, -1.2]} rotation={[0, Math.PI / 6, 0]} scale={scale as any} onClick={(e) => { e.stopPropagation(); onClick(); }}>
+      <mesh position={[0, 0.4, 0]} castShadow receiveShadow>
+        <sphereGeometry args={[0.35, 32, 32]} />
+        <meshStandardMaterial color="#a67b5b" roughness={1} />
+      </mesh>
+      <mesh position={[0, 0.4, 0.28]} castShadow>
+        <sphereGeometry args={[0.25, 32, 32]} />
+        <meshStandardMaterial color="#d4a373" roughness={1} />
+      </mesh>
+      <mesh position={[0, 0.85, 0]} castShadow receiveShadow>
+        <sphereGeometry args={[0.3, 32, 32]} />
+        <meshStandardMaterial color="#a67b5b" roughness={1} />
+      </mesh>
+      <mesh position={[0, 0.8, 0.25]} castShadow>
+        <sphereGeometry args={[0.12, 32, 32]} />
+        <meshStandardMaterial color="#d4a373" roughness={1} />
+      </mesh>
+      <mesh position={[0, 0.85, 0.35]} castShadow>
+        <sphereGeometry args={[0.04, 16, 16]} />
+        <meshStandardMaterial color="#2d2d2d" roughness={0.5} />
+      </mesh>
+      <mesh position={[-0.12, 0.95, 0.24]} castShadow>
+        <sphereGeometry args={[0.03, 16, 16]} />
+        <meshStandardMaterial color="#1a1a1a" roughness={0.2} />
+      </mesh>
+      <mesh position={[0.12, 0.95, 0.24]} castShadow>
+        <sphereGeometry args={[0.03, 16, 16]} />
+        <meshStandardMaterial color="#1a1a1a" roughness={0.2} />
+      </mesh>
+      <mesh position={[-0.22, 1.1, 0]} castShadow>
+        <sphereGeometry args={[0.12, 32, 32]} />
+        <meshStandardMaterial color="#a67b5b" roughness={1} />
+      </mesh>
+      <mesh position={[0.22, 1.1, 0]} castShadow>
+        <sphereGeometry args={[0.12, 32, 32]} />
+        <meshStandardMaterial color="#a67b5b" roughness={1} />
+      </mesh>
+      <mesh position={[-0.4, 0.5, 0.1]} rotation={[0, 0, Math.PI / 4]} castShadow>
+        <capsuleGeometry args={[0.1, 0.25, 16, 16]} />
+        <meshStandardMaterial color="#a67b5b" roughness={1} />
+      </mesh>
+      <mesh position={[0.4, 0.5, 0.1]} rotation={[0, 0, -Math.PI / 4]} castShadow>
+        <capsuleGeometry args={[0.1, 0.25, 16, 16]} />
+        <meshStandardMaterial color="#a67b5b" roughness={1} />
+      </mesh>
+      <mesh position={[-0.2, 0.15, 0.25]} rotation={[Math.PI / 2, 0, Math.PI / 8]} castShadow>
+        <capsuleGeometry args={[0.12, 0.3, 16, 16]} />
+        <meshStandardMaterial color="#a67b5b" roughness={1} />
+      </mesh>
+      <mesh position={[0.2, 0.15, 0.25]} rotation={[Math.PI / 2, 0, -Math.PI / 8]} castShadow>
+        <capsuleGeometry args={[0.12, 0.3, 16, 16]} />
+        <meshStandardMaterial color="#a67b5b" roughness={1} />
+      </mesh>
+      <Hotspot3D position={[0, 1.4, 0]} emoji="🧸" isOpened={isOpened} isActive={isActive} onClick={onClick} />
+    </animated.group>
+  )
+}
+
 // 3D Hotspot Component
 function Hotspot3D({ position, emoji, isOpened, isActive, onClick }: any) {
   return (
@@ -191,16 +306,25 @@ function Bookshelf3D({ isBookFallen, onClick, isOpened, isActive }: any) {
       </group>
 
       <animated.group position={bookPos as any} rotation={bookRot as any} onClick={(e) => { e.stopPropagation(); onClick(); }}>
+        {/* Book Cover */}
         <mesh castShadow receiveShadow>
-          <boxGeometry args={[0.8, 1.0, 0.2]} />
-          <meshStandardMaterial color="#4a7a8c" />
+          <boxGeometry args={[0.8, 1.2, 0.2]} />
+          <meshStandardMaterial color="#2c4c5e" roughness={0.7} />
         </mesh>
-        <mesh position={[0, 0, 0.101]}>
-          <planeGeometry args={[0.6, 0.9]} />
-          <meshStandardMaterial color="#f0d8c0" />
+        {/* Book Pages */}
+        <mesh position={[0.03, 0, 0]} castShadow>
+          <boxGeometry args={[0.75, 1.15, 0.18]} />
+          <meshStandardMaterial color="#fdf8f0" roughness={1} />
+        </mesh>
+        {/* Spine Detail */}
+        <mesh position={[-0.39, 0, 0]} castShadow>
+          <boxGeometry args={[0.04, 1.22, 0.22]} />
+          <meshStandardMaterial color="#1a2d38" roughness={0.8} />
         </mesh>
         <Html position={[0, 0, 0.11]} transform center>
-          <div style={{ color: '#2d4a57', fontFamily: 'serif', fontSize: 14, fontWeight: 'bold' }}>Our<br/>Story</div>
+          <div style={{ color: '#e8d5b5', fontFamily: 'Georgia, serif', fontSize: 10, fontWeight: 700, textShadow: '0px 1px 2px rgba(0,0,0,0.6)' }}>
+            Our<br/>Story
+          </div>
         </Html>
         <Hotspot3D position={[0, 0.7, 0]} emoji="📖" isOpened={isOpened} isActive={isActive} onClick={onClick} />
       </animated.group>
@@ -281,6 +405,8 @@ export default function GiftRoomPage({ onNext, onPrev }: Props) {
   const [laptopGlow, setLaptopGlow] = useState(false)
   const [bookFallen, setBookFallen] = useState(false)
   const [giftOpen, setGiftOpen] = useState(false)
+  const [windowOpen, setWindowOpen] = useState(false)
+  const [teddyHug, setTeddyHug] = useState(false)
 
   useEffect(() => { setMounted(true) }, [])
 
@@ -298,17 +424,21 @@ export default function GiftRoomPage({ onNext, onPrev }: Props) {
     if (id === 2) setLaptopGlow(!laptopGlow)
     if (id === 3) setBookFallen(!bookFallen)
     if (id === 4) setGiftOpen(!giftOpen)
+    if (id === 5) setWindowOpen(!windowOpen)
+    if (id === 6) setTeddyHug(!teddyHug)
   }
 
   const items = [
     { id: 1, title: 'The Warm Lamp', desc: 'Illuminating all those late night talks.' },
     { id: 2, title: 'The Shared Screen', desc: 'Hours of movies and laughter across the miles.' },
     { id: 3, title: 'Our Storybook', desc: 'Every chapter with you is my favourite.' },
-    { id: 4, title: 'A Hidden Surprise', desc: 'A special treasure waiting to be discovered!' }
+    { id: 4, title: 'A Hidden Surprise', desc: 'A special treasure waiting to be discovered!' },
+    { id: 5, title: 'A Breath of Air', desc: 'A window to all the beautiful days ahead.' },
+    { id: 6, title: 'Mr. Bear', desc: 'A warm hug whenever you need one.' }
   ]
 
   const activeItem = active ? items.find(i => i.id === active) : null
-  const allFound = opened.size === 4
+  const allFound = opened.size === 6
 
   return (
     <div className="card" style={{ 
@@ -322,6 +452,9 @@ export default function GiftRoomPage({ onNext, onPrev }: Props) {
           <directionalLight castShadow position={[5, 5, 2]} intensity={0.5} shadow-mapSize={[1024, 1024]} />
           
           <RoomArchitecture />
+          
+          <Window3D isOpened={windowOpen} onClick={() => toggle(5)} isOpenedState={opened.has(5)} isActive={active === 5} />
+          <TeddyBear3D isOpened={teddyHug} onClick={() => toggle(6)} isOpenedState={opened.has(6)} isActive={active === 6} />
           
           <Table3D position={[-1.0, 0, -1.0]}>
             <Lamp3D isOn={lampOn} onClick={() => toggle(1)} isOpened={opened.has(1)} isActive={active === 1} />
@@ -339,7 +472,7 @@ export default function GiftRoomPage({ onNext, onPrev }: Props) {
       {/* Minimal Overlay UI */}
       <div style={{ position: 'absolute', top: 30, left: 0, right: 0, textAlign: 'center', pointerEvents: 'none' }}>
         <h2 style={{ fontFamily: 'Caveat', fontSize: 42, color: '#4a3a30' }}>Explore The Room</h2>
-        <p style={{ color: '#6a5a50', fontSize: 16 }}>{opened.size} / 4 memories found</p>
+        <p style={{ color: '#6a5a50', fontSize: 16 }}>{opened.size} / 6 memories found</p>
       </div>
 
       {activeItem && (
