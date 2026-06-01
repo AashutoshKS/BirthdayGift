@@ -550,6 +550,55 @@ export default function LandingPage({ onNext }: Props) {
             font-size: 16px;
             line-height: 1.25;
           }
+        }
+
+        /* Narrow viewports: prevent collisions between floating items and central 3D cake */
+        @media (max-width: 500px) {
+          .camera-item {
+            top: 25% !important;
+            left: 2% !important;
+            width: 48px !important;
+          }
+          .party-hat-item {
+            top: 38% !important;
+            left: 2% !important;
+            width: 48px !important;
+            bottom: auto !important;
+          }
+          .flowers-pot-item {
+            top: 52% !important;
+            left: 2% !important;
+            width: 45px !important;
+            bottom: auto !important;
+          }
+          .polaroid-item {
+            top: 66% !important;
+            left: 2% !important;
+            width: 55px !important;
+            bottom: auto !important;
+          }
+          .balloon-item {
+            top: 24% !important;
+            right: 2% !important;
+            width: 45px !important;
+          }
+          .sticky-note-item {
+            top: 36% !important;
+            right: 2% !important;
+            width: 80px !important;
+            padding: 6px !important;
+          }
+          .sticky-note-text {
+            font-size: 11px !important;
+            line-height: 1.2 !important;
+          }
+          .mug-item {
+            top: 56% !important;
+            right: 2% !important;
+            width: 42px !important;
+            bottom: auto !important;
+          }
+        }
 
           /* Mobile Speech Bubble modal centering */
           .custom-speech-bubble-container {

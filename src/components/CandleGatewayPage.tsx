@@ -440,6 +440,26 @@ export default function CandleGatewayPage({ onUnlock, playMusic }: GatewayProps)
               </button>
             )}
           </div>
+
+          {/* Disclaimer at the bottom */}
+          <div style={{
+            marginTop: 28,
+            fontSize: 12,
+            fontWeight: 700,
+            color: 'rgba(253, 211, 77, 0.85)',
+            letterSpacing: '0.04em',
+            textAlign: 'center',
+            fontFamily: 'Nunito, sans-serif',
+            animation: 'warningPulse 1.5s infinite alternate ease-in-out',
+            background: 'rgba(253, 211, 77, 0.05)',
+            border: '1px dashed rgba(253, 211, 77, 0.3)',
+            padding: '8px 16px',
+            borderRadius: 8,
+            display: 'inline-block',
+            maxWidth: '90vw'
+          }}>
+            ⚠️ u better run unveil this on your laptop huh!!
+          </div>
         </div>
       )}
 
@@ -784,6 +804,10 @@ export default function CandleGatewayPage({ onUnlock, playMusic }: GatewayProps)
         @keyframes pulseGlow {
           0% { transform: scale(1); filter: brightness(1); }
           100% { transform: scale(1.05); filter: brightness(1.2); }
+        }
+        @keyframes warningPulse {
+          0% { opacity: 0.65; transform: scale(0.97); }
+          100% { opacity: 1; transform: scale(1.03); }
         }
       `}</style>
     </div>
