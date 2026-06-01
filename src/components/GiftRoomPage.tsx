@@ -283,7 +283,8 @@ function Lamp3D({ isOn, onClick, isOpened, isActive }: any) {
 
 function Bookshelf3D({ isBookFallen, onClick, isOpened, isActive }: any) {
   const { position: bookPos, rotation: bookRot } = useSpring({
-    position: isBookFallen ? [1.0, 0.11, -0.2] : [1.8, 1.15, -1.8],
+    // Start perfectly on the shelf plank (y=1.225, z=-1.65), fall straight down to the floor in front of the shelf (y=0.11)
+    position: isBookFallen ? [1.8, 0.11, -0.5] : [1.8, 1.225, -1.65],
     rotation: isBookFallen ? [-Math.PI / 2, 0, 0] : [0, 0, 0],
     config: { tension: 170, friction: 26 }
   })
