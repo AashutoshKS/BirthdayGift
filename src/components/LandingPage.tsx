@@ -196,6 +196,8 @@ export default function LandingPage({ onNext }: Props) {
       <svg
         onMouseEnter={() => { setLightsOn(true); setIsHoveringLights(true); }}
         onMouseLeave={() => setIsHoveringLights(false)}
+        onClick={() => { setLightsOn(true); setIsHoveringLights(true); }}
+        onTouchStart={() => { setLightsOn(true); setIsHoveringLights(true); }}
         style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: 120, pointerEvents: 'auto', cursor: 'pointer', zIndex: 30 }}
         viewBox="0 0 1920 120" preserveAspectRatio="none"
         xmlns="http://www.w3.org/2000/svg"
