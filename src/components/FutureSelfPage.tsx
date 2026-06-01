@@ -32,6 +32,21 @@ export default function FutureSelfPage({ onNext, onPrev }: Props) {
     }))
   }, [])
 
+  const fallingItems = useMemo(() => {
+    const icons = ['❤', '✨', '🌸', '💌', '🎈']
+    const colors = ['#ff7b93', '#ffd700', '#f6ad55', '#fc8181', '#f687b3']
+    return Array.from({ length: 25 }).map((_, i) => ({
+      id: i,
+      left: `${Math.random() * 100}%`,
+      delay: `${Math.random() * 8}s`,
+      duration: `${10 + Math.random() * 10}s`,
+      size: 14 + Math.random() * 16,
+      icon: icons[i % icons.length],
+      color: colors[i % colors.length],
+      opacity: 0.2 + Math.random() * 0.4
+    }))
+  }, [])
+
   useEffect(() => {
     // Background Particles Animation
     gsap.to('.bg-particle', {
@@ -43,6 +58,17 @@ export default function FutureSelfPage({ onNext, onPrev }: Props) {
       repeat: -1,
       ease: 'sine.inOut',
       stagger: { each: 0.1, from: 'random' }
+    })
+
+    // Floating animation for side 3D items
+    gsap.to('.floating-item-3d', {
+      y: '+=12',
+      rotation: 'random(-3, 3)',
+      duration: 'random(3, 4)',
+      yoyo: true,
+      repeat: -1,
+      ease: 'sine.inOut',
+      stagger: 0.2
     })
 
     // Initial entrance animation
@@ -76,6 +102,17 @@ export default function FutureSelfPage({ onNext, onPrev }: Props) {
         duration: 1,
         ease: 'power2.out',
         transformPerspective: 1200
+      })
+
+      // Tilt left and right floating 3D groups
+      gsap.to('.floating-item-3d', {
+        rotateY: (i) => i === 0 ? 15 + xPos * 15 : -15 + xPos * 15,
+        rotateX: 10 - yPos * 15,
+        x: xPos * 10,
+        y: yPos * 10,
+        duration: 1.2,
+        ease: 'power2.out',
+        transformPerspective: 1000
       })
     }
 
@@ -164,6 +201,145 @@ export default function FutureSelfPage({ onNext, onPrev }: Props) {
           {p.type}
         </div>
       ))}
+
+      {/* Falling Items */}
+      {fallingItems.map((item) => (
+        <div
+          key={item.id}
+          className="falling-item"
+          style={{
+            position: 'absolute',
+            top: '-5%',
+            left: item.left,
+            fontSize: item.size,
+            color: item.color,
+            opacity: item.opacity,
+            pointerEvents: 'none',
+            zIndex: 1,
+            animation: `driftFall ${item.duration} linear infinite`,
+            animationDelay: item.delay,
+            willChange: 'transform, opacity'
+          }}
+        >
+          {item.icon}
+        </div>
+      ))}
+
+      {/* Left side floating 3D elements */}
+      <div 
+        className="floating-item-3d" 
+        style={{
+          position: 'absolute',
+          left: '6%',
+          bottom: '15%',
+          width: 150,
+          height: 180,
+          zIndex: 4,
+          perspective: 1000
+        }}
+      >
+        <div style={{
+          position: 'relative',
+          width: '100%',
+          height: '100%',
+          transformStyle: 'preserve-3d',
+          transform: 'rotateY(15deg) rotateX(10deg)'
+        }}>
+          {/* Polaroid 1 */}
+          <div style={{
+            position: 'absolute',
+            width: 110, height: 130,
+            background: '#fff',
+            boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
+            borderRadius: 4,
+            padding: 8,
+            transform: 'rotate(-8deg) translateZ(10px)',
+          }}>
+            <div style={{ width: '100%', height: '75%', background: '#ffafcc', borderRadius: 2 }} />
+            <p style={{ fontFamily: 'Caveat', fontSize: 16, margin: '6px 0 0 0', textAlign: 'center', color: '#4a5568' }}>best days 💖</p>
+          </div>
+          {/* Polaroid 2 */}
+          <div style={{
+            position: 'absolute',
+            width: 110, height: 130,
+            background: '#fff',
+            boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
+            borderRadius: 4,
+            padding: 8,
+            transform: 'rotate(8deg) translateZ(25px) translate(20px, 15px)',
+          }}>
+            <div style={{ width: '100%', height: '75%', background: '#a2d2ff', borderRadius: 2 }} />
+            <p style={{ fontFamily: 'Caveat', fontSize: 16, margin: '6px 0 0 0', textAlign: 'center', color: '#4a5568' }}>you & me ✨</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Right side floating 3D elements */}
+      <div 
+        className="floating-item-3d" 
+        style={{
+          position: 'absolute',
+          right: '8%',
+          bottom: '18%',
+          width: 160,
+          height: 160,
+          zIndex: 4,
+          perspective: 1000
+        }}
+      >
+        <div style={{
+          position: 'relative',
+          width: '100%',
+          height: '100%',
+          transformStyle: 'preserve-3d',
+          transform: 'rotateY(-15deg) rotateX(10deg)'
+        }}>
+          {/* A cute cup of tea / tea bag floating */}
+          <div style={{
+            position: 'absolute',
+            width: 90, height: 80,
+            background: 'linear-gradient(135deg, #ffd1dc, #ffafcc)',
+            borderRadius: '10px 10px 40px 40px',
+            boxShadow: '0 10px 25px rgba(0,0,0,0.1)',
+            transform: 'translateZ(30px) rotate(5deg) translate(20px, 40px)'
+          }}>
+            {/* Cup Handle */}
+            <div style={{
+              position: 'absolute',
+              right: -15, top: 15,
+              width: 25, height: 40,
+              border: '6px solid #ffafcc',
+              borderRadius: '50%',
+              zIndex: -1
+            }} />
+            {/* Steam waves */}
+            <div style={{
+              position: 'absolute', top: -20, left: 25,
+              fontSize: 18, color: '#ffb3c1',
+              animation: 'pulse 1.8s infinite alternate'
+            }}>☕</div>
+          </div>
+          {/* A cute birthday cake slice or gift */}
+          <div style={{
+            position: 'absolute',
+            width: 110, height: 70,
+            background: '#ffc6ff',
+            borderRadius: 4,
+            boxShadow: '0 8px 20px rgba(0,0,0,0.08)',
+            transform: 'translateZ(10px) rotate(-5deg)'
+          }}>
+             {/* Ribbon stripe */}
+             <div style={{ position: 'absolute', left: '45%', top: 0, bottom: 0, width: 12, background: '#ffd6ff' }} />
+             <div style={{ position: 'absolute', left: 0, right: 0, top: '40%', height: 12, background: '#ffd6ff' }} />
+             {/* Bow */}
+             <div style={{
+               position: 'absolute', top: -12, left: '40%',
+               width: 24, height: 16, background: '#ffd6ff',
+               borderRadius: '12px 12px 0 0'
+             }} />
+          </div>
+        </div>
+      </div>
 
       {/* Title — in flow, not absolute, so it never gets clipped */}
       <h2 style={{ 
@@ -376,6 +552,27 @@ export default function FutureSelfPage({ onNext, onPrev }: Props) {
 
       <style>{`
         @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.15); } 100% { transform: scale(1); } }
+        @keyframes driftFall {
+          0% {
+            transform: translateY(-20px) translateX(0) rotate(0deg);
+            opacity: 0;
+          }
+          10% {
+            opacity: 0.8;
+          }
+          90% {
+            opacity: 0.8;
+          }
+          100% {
+            transform: translateY(105vh) translateX(80px) rotate(360deg);
+            opacity: 0;
+          }
+        }
+        @media (max-width: 900px) {
+          .floating-item-3d {
+            display: none !important;
+          }
+        }
       `}</style>
     </div>
   )
