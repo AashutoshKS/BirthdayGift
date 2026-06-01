@@ -293,17 +293,12 @@ export default function LandingPage({ onNext }: Props) {
       </svg>
 
       {/* Sticky note — right side */}
-      <div style={{
-        position: 'absolute', right: '5%', top: '38%', width: 170,
-        background: '#c8aee8', borderRadius: 2, padding: '18px 16px 20px',
-        transform: 'rotate(1deg)', zIndex: 20,
-        boxShadow: '2px 3px 16px rgba(0,0,0,.1)',
-      }}>
+      <div className="sticky-note-item">
         <div style={{
           position: 'absolute', top: -8, left: '50%', transform: 'translateX(-50%)',
           width: 44, height: 14, background: 'rgba(200,174,232,.6)', borderRadius: 2,
         }} />
-        <p style={{ fontFamily: 'Caveat, cursive', fontSize: 22, fontWeight: 600, color: '#3a2060', lineHeight: 1.35 }}>
+        <p className="sticky-note-text">
           you matter<br />more than you<br />know :)
         </p>
         <span style={{ display: 'block', textAlign: 'right', fontSize: 20, marginTop: 6, color: '#a060d0', fontFamily: 'Caveat, cursive' }}>♡</span>
@@ -331,6 +326,276 @@ export default function LandingPage({ onNext }: Props) {
           0% { transform: translateY(0) scaleX(1); opacity: 0.2; }
           50% { transform: translateY(-8px) scaleX(1.3) translateX(-2px); opacity: 0.8; }
           100% { transform: translateY(-18px) scaleX(0.7) translateX(2px); opacity: 0; }
+        }
+
+        /* Desk Objects Styling */
+        .camera-item {
+          position: absolute;
+          top: 22%;
+          left: 8%;
+          width: clamp(95px, 10vw, 140px);
+          z-index: 20;
+          cursor: pointer;
+          transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .camera-item:hover {
+          transform: scale(1.1) translateY(-10px);
+          filter: drop-shadow(0 20px 20px rgba(0,0,0,0.2));
+        }
+
+        .flowers-pot-item {
+          position: absolute;
+          bottom: 25%;
+          left: 16%;
+          width: clamp(75px, 8vw, 110px);
+          z-index: 20;
+          cursor: pointer;
+          transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .flowers-pot-item:hover {
+          transform: scale(1.1) translateY(-10px);
+          filter: drop-shadow(0 20px 20px rgba(0,0,0,0.2));
+        }
+
+        .polaroid-item {
+          position: absolute;
+          top: 70%;
+          left: 5%;
+          width: clamp(100px, 12vw, 160px);
+          z-index: 19;
+          cursor: pointer;
+          transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .polaroid-item:hover {
+          transform: scale(1.1) rotate(-5deg) translateY(-10px);
+          filter: drop-shadow(0 20px 20px rgba(0,0,0,0.2));
+        }
+
+        .mug-item {
+          position: absolute;
+          bottom: 20%;
+          right: 12%;
+          width: clamp(70px, 8vw, 100px);
+          z-index: 20;
+          cursor: pointer;
+          transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .mug-item:hover {
+          transform: scale(1.1) rotate(5deg) translateY(-10px);
+          filter: drop-shadow(0 20px 20px rgba(0,0,0,0.2));
+        }
+
+        .balloon-item {
+          position: absolute;
+          top: 15%;
+          right: 28%;
+          width: clamp(60px, 7vw, 90px);
+          z-index: 21;
+          cursor: pointer;
+          transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .balloon-item:hover {
+          transform: scale(1.1) translateY(-10px);
+          filter: drop-shadow(0 20px 20px rgba(0,0,0,0.2));
+        }
+
+        .party-hat-item {
+          position: absolute;
+          bottom: 45%;
+          left: 25%;
+          width: clamp(70px, 8vw, 100px);
+          z-index: 21;
+          cursor: pointer;
+          transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .party-hat-item:hover {
+          transform: scale(1.1) translateY(-10px) rotate(-10deg);
+          filter: drop-shadow(0 20px 20px rgba(0,0,0,0.2));
+        }
+
+        .sticky-note-item {
+          position: absolute;
+          right: 5%;
+          top: 38%;
+          width: 170px;
+          background: #c8aee8;
+          border-radius: 2px;
+          padding: 18px 16px 20px;
+          transform: rotate(1deg);
+          z-index: 20;
+          box-shadow: 2px 3px 16px rgba(0,0,0,.1);
+          transition: all 0.3s ease;
+        }
+        .sticky-note-text {
+          font-family: 'Caveat', cursive;
+          font-size: 22px;
+          font-weight: 600;
+          color: #3a2060;
+          line-height: 1.35;
+          margin: 0;
+        }
+
+        /* Responsive Speech Bubble */
+        .custom-speech-bubble-container {
+          position: absolute;
+          left: var(--bubble-x);
+          top: calc(var(--bubble-y) - 80px);
+          transform: translateX(-50%);
+          z-index: 1000;
+          cursor: pointer;
+        }
+        .custom-speech-bubble-overlay {
+          display: none;
+        }
+        .custom-speech-bubble {
+          position: relative;
+          background: #fff;
+          border: 3px solid #1e1610;
+          border-radius: 16px;
+          padding: 12px 18px;
+          width: 260px;
+          box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+          font-family: 'Caveat', cursive;
+          font-size: 20px;
+          font-weight: bold;
+          color: #1e1610;
+          animation: pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        .custom-speech-bubble-tail-outer {
+          position: absolute;
+          bottom: -13px;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 0; height: 0;
+          border-left: 11px solid transparent;
+          border-right: 11px solid transparent;
+          border-top: 13px solid #1e1610;
+        }
+        .custom-speech-bubble-tail-inner {
+          position: absolute;
+          bottom: -8px;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 0; height: 0;
+          border-left: 8px solid transparent;
+          border-right: 8px solid transparent;
+          border-top: 10px solid #fff;
+        }
+
+        /* Mobile specific positioning to prevent overlapping the cake */
+        @media (max-width: 768px) {
+          .camera-item {
+            top: 18%;
+            left: 4%;
+            width: 75px;
+          }
+          .camera-item:hover {
+            transform: scale(1.05) translateY(-5px);
+          }
+
+          .flowers-pot-item {
+            bottom: 24%;
+            left: 4%;
+            width: 65px;
+          }
+          .flowers-pot-item:hover {
+            transform: scale(1.05) translateY(-5px);
+          }
+
+          .polaroid-item {
+            top: 78%;
+            left: 3%;
+            width: 85px;
+          }
+          .polaroid-item:hover {
+            transform: scale(1.05) rotate(-3deg) translateY(-5px);
+          }
+
+          .mug-item {
+            bottom: 22%;
+            right: 4%;
+            width: 60px;
+          }
+          .mug-item:hover {
+            transform: scale(1.05) rotate(3deg) translateY(-5px);
+          }
+
+          .balloon-item {
+            top: 14%;
+            right: 4%;
+            width: 55px;
+          }
+          .balloon-item:hover {
+            transform: scale(1.05) translateY(-5px);
+          }
+
+          .party-hat-item {
+            bottom: 50%;
+            left: 4%;
+            width: 60px;
+          }
+          .party-hat-item:hover {
+            transform: scale(1.05) translateY(-5px) rotate(-5deg);
+          }
+
+          .sticky-note-item {
+            right: 4%;
+            top: 34%;
+            width: 120px;
+            padding: 12px 10px 14px;
+          }
+          .sticky-note-text {
+            font-size: 16px;
+            line-height: 1.25;
+          }
+
+          /* Mobile Speech Bubble modal centering */
+          .custom-speech-bubble-container {
+            position: fixed;
+            inset: 0;
+            left: 0;
+            top: 0;
+            width: 100vw;
+            height: 100vh;
+            transform: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 999999;
+          }
+          .custom-speech-bubble-overlay {
+            display: block;
+            position: absolute;
+            inset: 0;
+            background: rgba(10, 5, 20, 0.6);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            animation: fadeInOverlay 0.25s ease forwards;
+          }
+          .custom-speech-bubble {
+            width: 290px;
+            padding: 24px 28px;
+            border-radius: 24px;
+            font-size: 23px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            text-align: center;
+            animation: popCenter 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            background: linear-gradient(135deg, #ffffff 0%, #fffbf5 100%);
+            border: 3px solid #1e1610;
+          }
+          .custom-speech-bubble-tail-outer,
+          .custom-speech-bubble-tail-inner {
+            display: none;
+          }
+        }
+
+        @keyframes fadeInOverlay {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
+        @keyframes popCenter {
+          0% { transform: scale(0.85); opacity: 0; }
+          100% { transform: scale(1); opacity: 1; }
         }
       `}</style>
 
@@ -405,14 +670,8 @@ export default function LandingPage({ onNext }: Props) {
 
   {/* Camera */}
   <svg
-    className="floating-item"
+    className="floating-item camera-item"
     onClick={(e) => triggerBubble("wo camera camera kya jisme ham dono ki pics na capture ho.. hahaha! 📸", e)}
-    style={{
-      position: 'absolute', top: '22%', left: '8%', width: 'clamp(90px,10vw,140px)', zIndex: 20,
-      cursor: 'pointer', transition: 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)'
-    }}
-    onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.1) translateY(-10px)'; e.currentTarget.style.filter = 'drop-shadow(0 20px 20px rgba(0,0,0,0.2))'; }}
-    onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1) translateY(0)'; e.currentTarget.style.filter = 'none'; }}
     viewBox="0 0 130 115"
   >
     <defs>
@@ -441,14 +700,8 @@ export default function LandingPage({ onNext }: Props) {
 
   {/* Flowers Pot */}
   <svg
-    className="floating-item"
+    className="floating-item flowers-pot-item"
     onClick={(e) => triggerBubble("sooocha ki tumko flowers pasand honge too ye lo virtual phoolll... mhm! 🌸", e)}
-    style={{
-      position: 'absolute', bottom: '25%', left: '16%', width: 'clamp(75px,8vw,110px)', zIndex: 20,
-      cursor: 'pointer', transition: 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)'
-    }}
-    onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.1) translateY(-10px)'; e.currentTarget.style.filter = 'drop-shadow(0 20px 20px rgba(0,0,0,0.2))'; }}
-    onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1) translateY(0)'; e.currentTarget.style.filter = 'none'; }}
     viewBox="0 0 80 110"
   >
     {/* Pot */}
@@ -492,14 +745,8 @@ export default function LandingPage({ onNext }: Props) {
 
   {/* Polaroid photos */}
   <svg
-    className="floating-item"
+    className="floating-item polaroid-item"
     onClick={(e) => triggerBubble("hard luck yaa! wish we cud have clicked pics n.. 🥺📸", e)}
-    style={{
-      position: 'absolute', top: '70%', left: '5%', zIndex: 19,
-      width: 'clamp(100px,12vw,160px)', cursor: 'pointer', transition: 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)'
-    }}
-    onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.1) rotate(-5deg) translateY(-10px)'; e.currentTarget.style.filter = 'drop-shadow(0 20px 20px rgba(0,0,0,0.2))'; }}
-    onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1) rotate(0deg) translateY(0)'; e.currentTarget.style.filter = 'none'; }}
     viewBox="0 0 150 90"
   >
     <defs>
@@ -527,14 +774,8 @@ export default function LandingPage({ onNext }: Props) {
 
   {/* Mug */}
   <svg
-    className="floating-item"
+    className="floating-item mug-item"
     onClick={(e) => triggerBubble("we shd try ek baar.. saath me coffee pine ka.. kya kehti ho?? ☕", e)}
-    style={{
-      position: 'absolute', bottom: '20%', right: '12%', width: 'clamp(70px,8vw,100px)', zIndex: 20,
-      cursor: 'pointer', transition: 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)'
-    }}
-    onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.1) rotate(5deg) translateY(-10px)'; e.currentTarget.style.filter = 'drop-shadow(0 20px 20px rgba(0,0,0,0.2))'; }}
-    onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1) rotate(0deg) translateY(0)'; e.currentTarget.style.filter = 'none'; }}
     viewBox="0 0 115 105"
   >
     <path d="M28,18 Q24,10 28,4" fill="none" stroke="#c8a888" strokeWidth="2.5" strokeLinecap="round"
@@ -555,14 +796,8 @@ export default function LandingPage({ onNext }: Props) {
 
   {/* Balloon (NEW) */}
   <svg
-    className="floating-item"
+    className="floating-item balloon-item"
     onClick={(e) => triggerBubble("Up, up and away! Happy Birthday! 🎈", e)}
-    style={{
-      position: 'absolute', top: '15%', right: '28%', width: 'clamp(60px,7vw,90px)', zIndex: 21,
-      cursor: 'pointer', transition: 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)'
-    }}
-    onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.1) translateY(-10px)'; e.currentTarget.style.filter = 'drop-shadow(0 20px 20px rgba(0,0,0,0.2))'; }}
-    onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1) translateY(0)'; e.currentTarget.style.filter = 'none'; }}
     viewBox="0 0 80 140"
   >
     <path d="M 40 10 C 20 10 10 30 10 50 C 10 75 35 90 40 95 C 45 90 70 75 70 50 C 70 30 60 10 40 10 Z" fill="#ff99c8" />
@@ -573,14 +808,8 @@ export default function LandingPage({ onNext }: Props) {
 
   {/* Party Hat (NEW) */}
   <svg
-    className="floating-item"
+    className="floating-item party-hat-item"
     onClick={(e) => triggerBubble("Party time! Put this on! 🥳🎉", e)}
-    style={{
-      position: 'absolute', bottom: '45%', left: '25%', width: 'clamp(70px,8vw,100px)', zIndex: 21,
-      cursor: 'pointer', transition: 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)'
-    }}
-    onMouseEnter={(e) => { e.currentTarget.style.transform = 'scale(1.1) translateY(-10px) rotate(-10deg)'; e.currentTarget.style.filter = 'drop-shadow(0 20px 20px rgba(0,0,0,0.2))'; }}
-    onMouseLeave={(e) => { e.currentTarget.style.transform = 'scale(1) translateY(0) rotate(0deg)'; e.currentTarget.style.filter = 'none'; }}
     viewBox="0 0 100 120"
   >
     <polygon points="20,100 80,100 50,30" fill="#fcf6ba" />
@@ -640,49 +869,22 @@ export default function LandingPage({ onNext }: Props) {
     </div>
   )}
 
-  {/* Interactive Custom Speech Bubble — appears exactly at click point */}
+  {/* Interactive Custom Speech Bubble — centered on mobile, at click point on desktop */}
   {bubble && (
-    <div style={{
-      position: 'absolute',
-      left: bubble.x,
-      top: bubble.y - 80,
-      transform: 'translateX(-50%)',
-      background: '#fff',
-      border: '3px solid #1e1610',
-      borderRadius: '16px',
-      padding: '12px 18px',
-      width: '260px',
-      zIndex: 100,
-      boxShadow: '0 8px 24px rgba(0,0,0,0.18)',
-      fontFamily: 'Caveat, cursive',
-      fontSize: '20px',
-      fontWeight: 'bold',
-      color: '#1e1610',
-      animation: 'pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
-      pointerEvents: 'none',
-    }}>
-      {bubble.text}
-      {/* Tail pointing down toward click point */}
-      <div style={{
-        position: 'absolute',
-        bottom: '-13px',
-        left: '50%',
-        transform: 'translateX(-50%)',
-        width: 0, height: 0,
-        borderLeft: '11px solid transparent',
-        borderRight: '11px solid transparent',
-        borderTop: '13px solid #1e1610',
-      }} />
-      <div style={{
-        position: 'absolute',
-        bottom: '-8px',
-        left: '50%',
-        transform: 'translateX(-50%)',
-        width: 0, height: 0,
-        borderLeft: '8px solid transparent',
-        borderRight: '8px solid transparent',
-        borderTop: '10px solid #fff',
-      }} />
+    <div 
+      className="custom-speech-bubble-container"
+      onClick={() => setBubble(null)}
+      style={{
+        '--bubble-x': `${bubble.x}px`,
+        '--bubble-y': `${bubble.y}px`
+      } as React.CSSProperties}
+    >
+      <div className="custom-speech-bubble-overlay" />
+      <div className="custom-speech-bubble">
+        {bubble.text}
+        <div className="custom-speech-bubble-tail-outer" />
+        <div className="custom-speech-bubble-tail-inner" />
+      </div>
     </div>
   )}
     </div >
