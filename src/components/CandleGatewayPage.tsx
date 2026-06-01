@@ -40,8 +40,12 @@ export default function CandleGatewayPage({ onUnlock, playMusic }: GatewayProps)
   const textRef = useRef<HTMLParagraphElement>(null)
   const pageRef = useRef<HTMLDivElement>(null)
 
-  // Target date: June 2, 2026 00:00:00
-  const TARGET_DATE = useMemo(() => new Date(2026, 5, 2, 0, 0, 0), [])
+  // Target date: 15 seconds from now (resets each time component mounts)
+  const TARGET_DATE = useMemo(() => {
+    const now = new Date()
+    now.setSeconds(now.getSeconds() + 15)
+    return now
+  }, [])
 
   // Generate falling emojis on mount
   useEffect(() => {
