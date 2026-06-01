@@ -15,7 +15,7 @@ function Window3D({ isOpened, isActive, onClick }: any) {
   })
 
   return (
-    <group position={[-2.5, 1.8, -3.9]} onClick={(e) => { e.stopPropagation(); onClick(); }}>
+    <group position={[0, 2.2, -3.95]} onClick={(e) => { e.stopPropagation(); onClick(); }}>
       <mesh castShadow receiveShadow>
         <boxGeometry args={[2.2, 2.6, 0.1]} />
         <meshStandardMaterial color="#ffffff" roughness={0.8} />
@@ -60,12 +60,12 @@ function Window3D({ isOpened, isActive, onClick }: any) {
 
 function TeddyBear3D({ isOpened, isActive, onClick }: any) {
   const { scale } = useSpring({
-    scale: isOpened ? 1.1 : 1,
+    scale: isOpened ? 0.85 : 0.75,
     config: { tension: 300, friction: 10 }
   })
 
   return (
-    <animated.group position={[-2.2, 0.05, -1.2]} rotation={[0, Math.PI / 6, 0]} scale={scale as any} onClick={(e) => { e.stopPropagation(); onClick(); }}>
+    <animated.group position={[-2.8, 0.05, 1.2]} rotation={[0, Math.PI / 4, 0]} scale={scale as any} onClick={(e) => { e.stopPropagation(); onClick(); }}>
       <mesh position={[0, 0.4, 0]} castShadow receiveShadow>
         <sphereGeometry args={[0.35, 32, 32]} />
         <meshStandardMaterial color="#a67b5b" roughness={1} />
@@ -283,14 +283,14 @@ function Lamp3D({ isOn, onClick, isOpened, isActive }: any) {
 
 function Bookshelf3D({ isBookFallen, onClick, isOpened, isActive }: any) {
   const { position: bookPos, rotation: bookRot } = useSpring({
-    position: isBookFallen ? [1.5, 0.11, -0.5] : [1.4, 1.15, -1.8],
+    position: isBookFallen ? [1.0, 0.11, -0.2] : [1.8, 1.15, -1.8],
     rotation: isBookFallen ? [-Math.PI / 2, 0, 0] : [0, 0, 0],
     config: { tension: 170, friction: 26 }
   })
 
   return (
     <group>
-      <group position={[1.4, 0.6, -1.8]}>
+      <group position={[1.8, 0.6, -1.8]}>
         <mesh position={[0, 0, 0]} castShadow receiveShadow>
           <boxGeometry args={[1.5, 1.2, 0.4]} />
           <meshStandardMaterial color="#7a5c40" />
@@ -456,14 +456,14 @@ export default function GiftRoomPage({ onNext, onPrev }: Props) {
           <Window3D isOpened={windowOpen} onClick={() => toggle(5)} isOpenedState={opened.has(5)} isActive={active === 5} />
           <TeddyBear3D isOpened={teddyHug} onClick={() => toggle(6)} isOpenedState={opened.has(6)} isActive={active === 6} />
           
-          <Table3D position={[-1.0, 0, -1.0]}>
+          <Table3D position={[-1.8, 0, -1.4]}>
             <Lamp3D isOn={lampOn} onClick={() => toggle(1)} isOpened={opened.has(1)} isActive={active === 1} />
             <Laptop3D isGlowing={laptopGlow} onClick={() => toggle(2)} isOpened={opened.has(2)} isActive={active === 2} />
           </Table3D>
 
           <Bookshelf3D isBookFallen={bookFallen} onClick={() => toggle(3)} isOpened={opened.has(3)} isActive={active === 3} />
 
-          <GiftBox3D position={[2.2, 0.02, -0.5]} isOpen={giftOpen} onClick={() => toggle(4)} isOpened={opened.has(4)} isActive={active === 4} />
+          <GiftBox3D position={[2.6, 0.02, 0.8]} isOpen={giftOpen} onClick={() => toggle(4)} isOpened={opened.has(4)} isActive={active === 4} />
 
           <OrbitControls enablePan={false} maxPolarAngle={Math.PI / 2 - 0.05} minDistance={3} maxDistance={8} />
         </Canvas>
