@@ -1,7 +1,7 @@
 'use client'
 import { useState, useRef, useEffect, useMemo } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { Environment, OrbitControls, Html } from '@react-three/drei'
+import { Environment, OrbitControls, Html, Text } from '@react-three/drei'
 import { useSpring, animated } from '@react-spring/three'
 import * as THREE from 'three'
 import gsap from 'gsap'
@@ -342,11 +342,16 @@ function Bookshelf3D({ isBookFallen, onClick, isOpened, isActive }: any) {
           <meshStandardMaterial color="#1a2d38" roughness={0.8} />
         </mesh>
         {/* Text on Cover */}
-        <Html position={[0, 0, 0.045]} transform center>
-          <div style={{ color: '#e8d5b5', fontFamily: 'Georgia, serif', fontSize: 6, fontWeight: 700, textShadow: '0px 1px 2px rgba(0,0,0,0.6)' }}>
-            Book
-          </div>
-        </Html>
+        <Text 
+          position={[0, 0, 0.041]} 
+          fontSize={0.08} 
+          color="#e8d5b5" 
+          fontWeight="bold"
+          anchorX="center" 
+          anchorY="middle"
+        >
+          Book
+        </Text>
         <Hotspot3D position={[0, 0.4, 0]} emoji="📖" isOpened={isOpened} isActive={isActive} onClick={onClick} />
       </animated.group>
     </group>
