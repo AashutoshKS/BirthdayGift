@@ -1,14 +1,252 @@
 'use client'
 import { useState, useRef, useEffect, useMemo } from 'react'
 import gsap from 'gsap'
+import { Canvas, useFrame } from '@react-three/fiber'
+import { Html, Text } from '@react-three/drei'
+import { useSpring, animated } from '@react-spring/three'
+import * as THREE from 'three'
 
 interface Props { onNext: () => void; onPrev: () => void }
+
+// 3D Heart component
+function Heart3D({ position, scale, color, speed }: any) {
+  const meshRef = useRef<THREE.Mesh>(null)
+  
+  const shape = useMemo(() => {
+    const s = new THREE.Shape()
+    s.moveTo(0, 0.25)
+    s.bezierCurveTo(0, 0.25, -0.2, 0.5, -0.4, 0.5)
+    s.bezierCurveTo(-0.7, 0.5, -0.7, 0.1, -0.7, 0.1)
+    s.bezierCurveTo(-0.7, -0.25, -0.4, -0.55, 0, -0.85)
+    s.bezierCurveTo(0.4, -0.55, 0.7, -0.25, 0.7, 0.1)
+    s.bezierCurveTo(0.7, 0.1, 0.7, 0.5, 0.4, 0.5)
+    s.bezierCurveTo(0.2, 0.5, 0, 0.25, 0, 0.25)
+    return s
+  }, [])
+
+  useFrame((state) => {
+    if (meshRef.current) {
+      meshRef.current.rotation.y = state.clock.getElapsedTime() * speed * 0.5
+      meshRef.current.position.y = position[1] + Math.sin(state.clock.getElapsedTime() * speed + position[0]) * 0.15
+    }
+  })
+
+  return (
+    <mesh ref={meshRef} position={position} scale={scale}>
+      <extrudeGeometry args={[shape, { depth: 0.15, bevelEnabled: true, bevelSegments: 3, steps: 1, bevelSize: 0.04, bevelThickness: 0.04 }]} />
+      <meshStandardMaterial color={color} roughness={0.3} metalness={0.1} />
+    </mesh>
+  )
+}
+
+// 3D Star component
+function Star3D({ position, scale, color, speed }: any) {
+  const meshRef = useRef<THREE.Mesh>(null)
+
+  useFrame((state) => {
+    if (meshRef.current) {
+      meshRef.current.rotation.x = state.clock.getElapsedTime() * speed
+      meshRef.current.rotation.y = state.clock.getElapsedTime() * speed * 0.8
+      meshRef.current.position.y = position[1] + Math.cos(state.clock.getElapsedTime() * speed + position[2]) * 0.12
+    }
+  })
+
+  return (
+    <mesh ref={meshRef} position={position} scale={scale}>
+      <octahedronGeometry args={[0.5, 0]} />
+      <meshStandardMaterial color={color} roughness={0.2} metalness={0.8} />
+    </mesh>
+  )
+}
+
+// 3D Polaroid stack on left side
+function Polaroid3D({ position, onClick }: any) {
+  const groupRef = useRef<THREE.Group>(null)
+  const [hovered, setHovered] = useState(false)
+  const { scale } = useSpring({
+    scale: hovered ? 1.1 : 1,
+    config: { tension: 220, friction: 12 }
+  })
+
+  useFrame((state) => {
+    if (groupRef.current) {
+      groupRef.current.position.y = position[1] + Math.sin(state.clock.getElapsedTime() * 1.5) * 0.08
+      groupRef.current.rotation.y = Math.sin(state.clock.getElapsedTime() * 0.5) * 0.05
+    }
+  })
+
+  return (
+    <animated.group 
+      ref={groupRef} 
+      position={position} 
+      scale={scale as any}
+      onPointerOver={(e) => { e.stopPropagation(); setHovered(true); }}
+      onPointerOut={(e) => { e.stopPropagation(); setHovered(false); }}
+      onClick={(e) => { e.stopPropagation(); onClick(e); }}
+    >
+      {/* Polaroid 1 - Back */}
+      <group rotation={[0.1, -0.2, -0.15]} position={[-0.1, 0, -0.1]}>
+        <mesh castShadow>
+          <boxGeometry args={[1.5, 1.9, 0.05]} />
+          <meshStandardMaterial color="#ffffff" roughness={0.4} />
+        </mesh>
+        <mesh position={[0, 0.15, 0.03]}>
+          <boxGeometry args={[1.3, 1.2, 0.01]} />
+          <meshStandardMaterial color="#ffafcc" roughness={0.5} />
+        </mesh>
+      </group>
+
+      {/* Polaroid 2 - Front */}
+      <group rotation={[-0.05, 0.1, 0.08]} position={[0.1, -0.15, 0.1]}>
+        <mesh castShadow>
+          <boxGeometry args={[1.5, 1.9, 0.05]} />
+          <meshStandardMaterial color="#ffffff" roughness={0.4} />
+        </mesh>
+        <mesh position={[0, 0.15, 0.03]}>
+          <boxGeometry args={[1.3, 1.2, 0.01]} />
+          <meshStandardMaterial color="#a2d2ff" roughness={0.5} />
+        </mesh>
+        <Text
+          position={[0, -0.65, 0.031]}
+          fontSize={0.16}
+          color="#333333"
+        >
+          you & me ✨
+        </Text>
+      </group>
+    </animated.group>
+  )
+}
+
+// 3D Coffee Mug & Gift Stack on right side
+function MugAndGift3D({ position, onClick }: any) {
+  const groupRef = useRef<THREE.Group>(null)
+  const [hovered, setHovered] = useState(false)
+  const { scale } = useSpring({
+    scale: hovered ? 1.1 : 1,
+    config: { tension: 220, friction: 12 }
+  })
+
+  const [steamParticles, setSteamParticles] = useState<{id: number, offset: [number, number, number], opacity: number}[]>([])
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const id = Date.now() + Math.random()
+      setSteamParticles(prev => [
+        ...prev.filter(p => p.opacity > 0.05),
+        { id, offset: [Math.random() * 0.1 - 0.05, 0.35, Math.random() * 0.1 - 0.05], opacity: 0.6 }
+      ])
+    }, 450)
+    return () => clearInterval(interval)
+  }, [])
+
+  useFrame((state) => {
+    if (groupRef.current) {
+      groupRef.current.position.y = position[1] + Math.cos(state.clock.getElapsedTime() * 1.4) * 0.07
+      groupRef.current.rotation.y = -Math.sin(state.clock.getElapsedTime() * 0.6) * 0.05
+    }
+    setSteamParticles(prev => prev.map(p => ({
+      ...p,
+      offset: [p.offset[0] + Math.sin(state.clock.getElapsedTime() * 5 + p.id) * 0.002, p.offset[1] + 0.015, p.offset[2]],
+      opacity: p.opacity - 0.015
+    })))
+  })
+
+  return (
+    <animated.group 
+      ref={groupRef} 
+      position={position} 
+      scale={scale as any}
+      onPointerOver={(e) => { e.stopPropagation(); setHovered(true); }}
+      onPointerOut={(e) => { e.stopPropagation(); setHovered(false); }}
+      onClick={(e) => { e.stopPropagation(); onClick(e); }}
+    >
+      {/* Gift Box - Bottom */}
+      <group position={[0, -0.4, 0]} rotation={[0.1, -0.1, -0.05]}>
+        <mesh castShadow>
+          <boxGeometry args={[1.5, 1.0, 1.5]} />
+          <meshStandardMaterial color="#ffc6ff" roughness={0.3} />
+        </mesh>
+        <mesh position={[0, 0, 0.76]}>
+          <boxGeometry args={[0.2, 1.02, 0.02]} />
+          <meshStandardMaterial color="#ffd6ff" />
+        </mesh>
+        <mesh position={[0.76, 0, 0]}>
+          <boxGeometry args={[0.02, 1.02, 0.2]} />
+          <meshStandardMaterial color="#ffd6ff" />
+        </mesh>
+      </group>
+
+      {/* Coffee Mug - Top */}
+      <group position={[0.2, 0.35, 0.1]} rotation={[-0.05, 0.2, 0.05]}>
+        <mesh castShadow>
+          <cylinderGeometry args={[0.45, 0.45, 0.8, 32]} />
+          <meshStandardMaterial color="#ffafcc" roughness={0.2} />
+        </mesh>
+        <mesh position={[0.45, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
+          <torusGeometry args={[0.22, 0.08, 16, 32]} />
+          <meshStandardMaterial color="#ffafcc" roughness={0.2} />
+        </mesh>
+        <mesh position={[0, 0.36, 0]}>
+          <cylinderGeometry args={[0.4, 0.4, 0.05, 16]} />
+          <meshStandardMaterial color="#6f4e37" roughness={0.8} />
+        </mesh>
+        {steamParticles.map(p => (
+          <mesh key={p.id} position={p.offset}>
+            <sphereGeometry args={[0.08 * (p.opacity + 0.2), 8, 8]} />
+            <meshBasicMaterial color="#ffb3c1" transparent opacity={p.opacity} />
+          </mesh>
+        ))}
+      </group>
+    </animated.group>
+  )
+}
+
+// Camera Mouse Tilt controller
+function CameraTiltMouse() {
+  useFrame((state) => {
+    const targetX = state.pointer.x * 0.4
+    const targetY = state.pointer.y * 0.4
+    state.camera.position.x = THREE.MathUtils.lerp(state.camera.position.x, targetX, 0.05)
+    state.camera.position.y = THREE.MathUtils.lerp(state.camera.position.y, targetY, 0.05)
+    state.camera.lookAt(0, 0, 0)
+  })
+  return null
+}
 
 export default function FutureSelfPage({ onNext, onPrev }: Props) {
   const [opened, setOpened] = useState(false)
   
   const containerRef = useRef<HTMLDivElement>(null)
   const envelopeSceneRef = useRef<HTMLDivElement>(null)
+
+  // Click burst particles
+  const [bursts, setBursts] = useState<{id: number; startX: number; startY: number; endX: number; endY: number; color: string; size: number}[]>([])
+  const burstColors = ['#ff6b9d', '#ffd93d', '#6bcb77', '#4d96ff', '#ff6b6b', '#c77dff', '#ff9f1c']
+
+  const spawnBurst = (e: any) => {
+    const clientX = e.clientX || (e.nativeEvent && e.nativeEvent.clientX)
+    const clientY = e.clientY || (e.nativeEvent && e.nativeEvent.clientY)
+    if (clientX === undefined || clientY === undefined) return
+
+    const newBursts = Array.from({ length: 12 }, (_, i) => {
+      const angle = (i / 12) * Math.PI * 2
+      const distance = 40 + Math.random() * 60
+      return {
+        id: Date.now() + i,
+        startX: clientX,
+        startY: clientY,
+        endX: clientX + Math.cos(angle) * distance,
+        endY: clientY + Math.sin(angle) * distance,
+        color: burstColors[Math.floor(Math.random() * burstColors.length)],
+        size: 6 + Math.random() * 8
+      }
+    })
+    setBursts(prev => [...prev, ...newBursts])
+    setTimeout(() => {
+      setBursts(prev => prev.filter(b => !newBursts.find(n => n.id === b.id)))
+    }, 850)
+  }
   
   const envelopeBackRef = useRef<HTMLDivElement>(null)
   const envelopeFrontRef = useRef<HTMLDivElement>(null)
@@ -60,17 +298,6 @@ export default function FutureSelfPage({ onNext, onPrev }: Props) {
       stagger: { each: 0.1, from: 'random' }
     })
 
-    // Floating animation for side 3D items
-    gsap.to('.floating-item-3d', {
-      y: '+=12',
-      rotation: 'random(-3, 3)',
-      duration: 'random(3, 4)',
-      yoyo: true,
-      repeat: -1,
-      ease: 'sine.inOut',
-      stagger: 0.2
-    })
-
     // Initial entrance animation
     gsap.fromTo(envelopeSceneRef.current, 
       { y: 100, opacity: 0, rotateZ: -5 }, 
@@ -102,17 +329,6 @@ export default function FutureSelfPage({ onNext, onPrev }: Props) {
         duration: 1,
         ease: 'power2.out',
         transformPerspective: 1200
-      })
-
-      // Tilt left and right floating 3D groups
-      gsap.to('.floating-item-3d', {
-        rotateY: (i) => i === 0 ? 15 + xPos * 15 : -15 + xPos * 15,
-        rotateX: 10 - yPos * 15,
-        x: xPos * 10,
-        y: yPos * 10,
-        duration: 1.2,
-        ease: 'power2.out',
-        transformPerspective: 1000
       })
     }
 
@@ -177,7 +393,7 @@ export default function FutureSelfPage({ onNext, onPrev }: Props) {
   }
 
   return (
-    <div ref={containerRef} className="card" style={{ 
+    <div ref={containerRef} className="card" onClick={spawnBurst} style={{ 
       position: 'fixed',
       top: 0, left: 0, width: '100vw', height: '100vh',
       background: 'radial-gradient(ellipse at 60% 40%, #fff1f4 0%, #fce8f0 60%, #f8dff0 100%)',
@@ -186,6 +402,23 @@ export default function FutureSelfPage({ onNext, onPrev }: Props) {
       flexDirection: 'column',
       alignItems: 'center',
     }}>
+      {/* Click burst particles */}
+      {bursts.map(b => (
+        <div key={b.id} style={{
+          position: 'fixed',
+          left: b.startX,
+          top: b.startY,
+          width: b.size,
+          height: b.size,
+          borderRadius: '50%',
+          background: b.color,
+          pointerEvents: 'none',
+          zIndex: 999,
+          '--tx': `${b.endX - b.startX}px`,
+          '--ty': `${b.endY - b.startY}px`,
+          animation: 'burstParticle 0.8s cubic-bezier(0.1, 0.8, 0.3, 1) forwards'
+        } as any} />
+      ))}
       {/* Animated Particles Background */}
       {particles.map(p => (
         <div key={p.id} className="bg-particle" style={{
@@ -225,120 +458,46 @@ export default function FutureSelfPage({ onNext, onPrev }: Props) {
         </div>
       ))}
 
-      {/* Left side floating 3D elements */}
-      <div 
-        className="floating-item-3d" 
-        style={{
-          position: 'absolute',
-          left: '6%',
-          bottom: '15%',
-          width: 150,
-          height: 180,
-          zIndex: 4,
-          perspective: 1000
-        }}
-      >
-        <div style={{
-          position: 'relative',
-          width: '100%',
-          height: '100%',
-          transformStyle: 'preserve-3d',
-          transform: 'rotateY(15deg) rotateX(10deg)'
-        }}>
-          {/* Polaroid 1 */}
-          <div style={{
-            position: 'absolute',
-            width: 110, height: 130,
-            background: '#fff',
-            boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
-            borderRadius: 4,
-            padding: 8,
-            transform: 'rotate(-8deg) translateZ(10px)',
-          }}>
-            <div style={{ width: '100%', height: '75%', background: '#ffafcc', borderRadius: 2 }} />
-            <p style={{ fontFamily: 'Caveat', fontSize: 16, margin: '6px 0 0 0', textAlign: 'center', color: '#4a5568' }}>best days 💖</p>
-          </div>
-          {/* Polaroid 2 */}
-          <div style={{
-            position: 'absolute',
-            width: 110, height: 130,
-            background: '#fff',
-            boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
-            borderRadius: 4,
-            padding: 8,
-            transform: 'rotate(8deg) translateZ(25px) translate(20px, 15px)',
-          }}>
-            <div style={{ width: '100%', height: '75%', background: '#a2d2ff', borderRadius: 2 }} />
-            <p style={{ fontFamily: 'Caveat', fontSize: 16, margin: '6px 0 0 0', textAlign: 'center', color: '#4a5568' }}>you & me ✨</p>
-          </div>
-        </div>
-      </div>
+      {/* 3D WebGL Scene */}
+      <div style={{
+        position: 'absolute',
+        inset: 0,
+        zIndex: 2,
+      }}>
+        <Canvas 
+          shadows 
+          camera={{ position: [0, 0, 5.5], fov: 50 }} 
+          style={{ width: '100%', height: '100%', pointerEvents: 'auto' }}
+          onClick={(e) => spawnBurst(e.nativeEvent)}
+        >
+          <ambientLight intensity={0.7} />
+          <directionalLight 
+            castShadow 
+            position={[5, 8, 4]} 
+            intensity={1.2} 
+            shadow-mapSize={[1024, 1024]} 
+          />
+          <pointLight position={[-4, 5, -2]} intensity={0.5} color="#ffd1dc" />
+          
+          {/* Floating Hearts & Stars */}
+          <Heart3D position={[-3.5, 2.0, -1]} scale={0.6} color="#ff7b93" speed={1.2} />
+          <Heart3D position={[3.2, 1.8, -1.5]} scale={0.5} color="#f687b3" speed={0.9} />
+          <Heart3D position={[-2.0, 3.0, -2.5]} scale={0.7} color="#fc8181" speed={0.7} />
+          <Heart3D position={[2.5, 3.2, -2.0]} scale={0.4} color="#ff7b93" speed={1.5} />
+          
+          <Star3D position={[-4.5, 0.5, -2]} scale={0.6} color="#ffd700" speed={1.0} />
+          <Star3D position={[4.2, 0.8, -1.5]} scale={0.5} color="#ffc6ff" speed={1.3} />
+          <Star3D position={[-3.2, -2.2, -1.8]} scale={0.7} color="#ffd700" speed={0.8} />
+          <Star3D position={[3.5, -2.0, -2.5]} scale={0.6} color="#e8c99a" speed={1.1} />
 
-      {/* Right side floating 3D elements */}
-      <div 
-        className="floating-item-3d" 
-        style={{
-          position: 'absolute',
-          right: '8%',
-          bottom: '18%',
-          width: 160,
-          height: 160,
-          zIndex: 4,
-          perspective: 1000
-        }}
-      >
-        <div style={{
-          position: 'relative',
-          width: '100%',
-          height: '100%',
-          transformStyle: 'preserve-3d',
-          transform: 'rotateY(-15deg) rotateX(10deg)'
-        }}>
-          {/* A cute cup of tea / tea bag floating */}
-          <div style={{
-            position: 'absolute',
-            width: 90, height: 80,
-            background: 'linear-gradient(135deg, #ffd1dc, #ffafcc)',
-            borderRadius: '10px 10px 40px 40px',
-            boxShadow: '0 10px 25px rgba(0,0,0,0.1)',
-            transform: 'translateZ(30px) rotate(5deg) translate(20px, 40px)'
-          }}>
-            {/* Cup Handle */}
-            <div style={{
-              position: 'absolute',
-              right: -15, top: 15,
-              width: 25, height: 40,
-              border: '6px solid #ffafcc',
-              borderRadius: '50%',
-              zIndex: -1
-            }} />
-            {/* Steam waves */}
-            <div style={{
-              position: 'absolute', top: -20, left: 25,
-              fontSize: 18, color: '#ffb3c1',
-              animation: 'pulse 1.8s infinite alternate'
-            }}>☕</div>
-          </div>
-          {/* A cute birthday cake slice or gift */}
-          <div style={{
-            position: 'absolute',
-            width: 110, height: 70,
-            background: '#ffc6ff',
-            borderRadius: 4,
-            boxShadow: '0 8px 20px rgba(0,0,0,0.08)',
-            transform: 'translateZ(10px) rotate(-5deg)'
-          }}>
-             {/* Ribbon stripe */}
-             <div style={{ position: 'absolute', left: '45%', top: 0, bottom: 0, width: 12, background: '#ffd6ff' }} />
-             <div style={{ position: 'absolute', left: 0, right: 0, top: '40%', height: 12, background: '#ffd6ff' }} />
-             {/* Bow */}
-             <div style={{
-               position: 'absolute', top: -12, left: '40%',
-               width: 24, height: 16, background: '#ffd6ff',
-               borderRadius: '12px 12px 0 0'
-             }} />
-          </div>
-        </div>
+          {/* Left Side 3D Polaroid Stack */}
+          <Polaroid3D position={[-3.0, -1.1, 0.2]} onClick={spawnBurst} />
+
+          {/* Right Side 3D Mug and Gift Stack */}
+          <MugAndGift3D position={[3.0, -1.0, 0.2]} onClick={spawnBurst} />
+
+          <CameraTiltMouse />
+        </Canvas>
       </div>
 
       {/* Title — in flow, not absolute, so it never gets clipped */}
@@ -357,6 +516,7 @@ export default function FutureSelfPage({ onNext, onPrev }: Props) {
         position: 'relative', width: '100%',
         display: 'flex', justifyContent: 'center', alignItems: 'center',
         zIndex: 5,
+        pointerEvents: 'none'
       }}>
         {/* 
           ARCHITECTURE:
@@ -373,7 +533,8 @@ export default function FutureSelfPage({ onNext, onPrev }: Props) {
             width: 340, height: 240,
             display: 'flex', justifyContent: 'center', alignItems: 'flex-end',
             zIndex: 2,
-            transformStyle: 'preserve-3d'
+            transformStyle: 'preserve-3d',
+            pointerEvents: 'auto'
           }}
         >
           {/* ENVELOPE BACK LAYER */}
@@ -568,8 +729,18 @@ export default function FutureSelfPage({ onNext, onPrev }: Props) {
             opacity: 0;
           }
         }
+        @keyframes burstParticle {
+          0% {
+            transform: translate(0, 0) scale(1);
+            opacity: 1;
+          }
+          100% {
+            transform: translate(var(--tx), var(--ty)) scale(0.1);
+            opacity: 0;
+          }
+        }
         @media (max-width: 900px) {
-          .floating-item-3d {
+          canvas {
             display: none !important;
           }
         }
