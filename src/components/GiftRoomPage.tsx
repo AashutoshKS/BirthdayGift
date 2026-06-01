@@ -450,6 +450,8 @@ export default function GiftRoomPage({ onNext, onPrev }: Props) {
   const [mounted, setMounted] = useState(false)
   const [opened, setOpened] = useState<Set<number>>(new Set())
   const [active, setActive] = useState<number | null>(null)
+  const [dismissedWarning, setDismissedWarning] = useState(false)
+  const [isMobile, setIsMobile] = useState(false)
   
   const [lampOn, setLampOn] = useState(true)
   const [laptopGlow, setLaptopGlow] = useState(false)
@@ -483,7 +485,15 @@ export default function GiftRoomPage({ onNext, onPrev }: Props) {
     }, 850)
   }
 
-  useEffect(() => { setMounted(true) }, [])
+  useEffect(() => {
+    setMounted(true)
+    const handleResize = () => {
+      setIsMobile(window.innerWidth <= 1024)
+    }
+    handleResize()
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
 
   const toggle = (id: number) => {
     setActive(active === id ? null : id)
@@ -504,12 +514,12 @@ export default function GiftRoomPage({ onNext, onPrev }: Props) {
   }
 
   const items = [
-    { id: 1, title: 'The Warm Lamp', desc: 'Illuminating all those late night talks.' },
-    { id: 2, title: 'The Shared Screen', desc: 'Hours of movies and laughter across the miles.' },
-    { id: 3, title: 'Our Storybook', desc: 'Every chapter with you is my favourite.' },
-    { id: 4, title: 'A Hidden Surprise', desc: 'this is a surprise memsaab! you gotta wait.. we will decide together.. hahahah!' },
-    { id: 5, title: 'A Breath of Air', desc: 'A window to all the beautiful days ahead.' },
-    { id: 6, title: 'Mr. Bear', desc: 'A warm hug whenever you need one.' }
+    { id: 1, title: 'dimag ki batti', desc: 'lamp kya kroge?? dimag ki batti wese bhi nhi jalne wali' },
+    { id: 2, title: 'lapi le loo..', desc: 'pagal ho kya laptop thodi dunga yaawr..' },
+    { id: 3, title: 'kitaab loge?', desc: 'haan kitab de skte gift me ..' },
+    { id: 4, title: 'A Hidden Surprise', desc: 'haan ye hua surprise ab.. isko clg khulne ke baad btaata hu.. sabr rkho!!' },
+    { id: 5, title: 'cuside kroge kyaaa??', desc: 'maana ki btech tough hai iska ye mtlb nhi ki khidki se kudd jaao..lol..' },
+    { id: 6, title: 'Mr. Bear', desc: 'teddy kya kroge yaawrr.. aap keemd ho kya..?? aahahha' }
   ]
 
   const activeItem = active ? items.find(i => i.id === active) : null
@@ -584,7 +594,69 @@ export default function GiftRoomPage({ onNext, onPrev }: Props) {
         <p style={{ color: '#6a5a50', fontSize: 16 }}>{opened.size} / 6 spots found</p>
       </div>
 
-      {activeItem && (
+      {activeItem && activeItem.id === 4 && (
+        <>
+          <div 
+            onClick={() => setActive(null)} 
+            style={{
+              position: 'absolute', inset: 0,
+              background: 'rgba(26, 16, 37, 0.75)',
+              backdropFilter: 'blur(8px)',
+              WebkitBackdropFilter: 'blur(8px)',
+              zIndex: 99
+            }}
+          />
+          <div style={{
+            position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)',
+            background: 'linear-gradient(135deg, rgba(58, 11, 72, 0.96), rgba(26, 0, 32, 0.98))',
+            border: '2px solid rgba(255, 153, 200, 0.4)',
+            padding: '40px 32px 32px 32px', borderRadius: 28,
+            boxShadow: '0 24px 60px rgba(0, 0, 0, 0.5), inset 0 1px 2px rgba(255,255,255,0.15)',
+            textAlign: 'center', width: 'clamp(300px, 90vw, 420px)', zIndex: 100,
+            color: '#fff',
+            animation: 'popupScale 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards'
+          }}>
+            <button 
+              onClick={() => setActive(null)}
+              style={{
+                position: 'absolute', top: 16, right: 16,
+                background: 'rgba(255,255,255,0.1)', border: 'none',
+                width: 32, height: 32, borderRadius: '50%',
+                color: 'rgba(255,255,255,0.8)', fontSize: 18,
+                cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                transition: 'all 0.2s'
+              }}
+              onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.2)'; e.currentTarget.style.color = '#fff' }}
+              onMouseLeave={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.1)'; e.currentTarget.style.color = 'rgba(255,255,255,0.8)' }}
+            >
+              &times;
+            </button>
+            <div style={{ fontSize: 56, marginBottom: 16 }}>🎁✨</div>
+            <h3 style={{ fontFamily: 'Caveat, cursive', fontSize: 36, color: '#ff99c8', margin: '0 0 16px 0', textShadow: '0 2px 10px rgba(255,153,200,0.3)' }}>
+              {activeItem.title}
+            </h3>
+            <p style={{ fontFamily: 'Nunito, sans-serif', color: '#fbebf2', fontSize: 18, lineHeight: 1.6, margin: '0 0 28px 0' }}>
+              {activeItem.desc}
+            </p>
+            <button 
+              onClick={() => setActive(null)}
+              style={{
+                background: 'linear-gradient(135deg, #ff99c8, #e880a8)',
+                color: 'white', border: 'none', padding: '12px 36px',
+                borderRadius: 24, fontSize: 15, fontWeight: 700, fontFamily: 'Nunito, sans-serif',
+                cursor: 'pointer', boxShadow: '0 4px 15px rgba(232, 128, 168, 0.4)',
+                transition: 'all 0.2s'
+              }}
+              onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = '0 6px 20px rgba(232, 128, 168, 0.6)' }}
+              onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 4px 15px rgba(232, 128, 168, 0.4)' }}
+            >
+              Ok Sabr Rakhti Hu 🤫
+            </button>
+          </div>
+        </>
+      )}
+
+      {activeItem && activeItem.id !== 4 && (
         <div style={{
           position: 'absolute', bottom: 120, left: '50%', transform: 'translateX(-50%)',
           background: 'rgba(255, 255, 255, 0.95)', backdropFilter: 'blur(10px)',
@@ -614,6 +686,77 @@ export default function GiftRoomPage({ onNext, onPrev }: Props) {
         border: 'none', padding: '10px 24px', borderRadius: 20, cursor: 'pointer',
         fontWeight: 700, color: '#666', fontFamily: 'Nunito', zIndex: 10
       }}>← Back</button>
+
+      {/* Mobile warning overlay */}
+      {!dismissedWarning && isMobile && (
+        <div className="mobile-warning-overlay" onClick={(e) => e.stopPropagation()} style={{
+          display: 'flex',
+          position: 'fixed',
+          inset: 0,
+          zIndex: 99999,
+          background: 'rgba(26, 16, 37, 0.94)',
+          backdropFilter: 'blur(16px)',
+          WebkitBackdropFilter: 'blur(16px)',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '24px',
+          boxSizing: 'border-box'
+        }}>
+          <div className="mobile-warning-card" style={{
+            background: 'rgba(255, 255, 255, 0.08)',
+            border: '1px solid rgba(255, 255, 255, 0.15)',
+            borderRadius: 24,
+            padding: '36px 24px',
+            maxWidth: 400,
+            width: '100%',
+            textAlign: 'center',
+            boxShadow: '0 20px 50px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.15)',
+            animation: 'popupScale 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards'
+          }}>
+            <div className="mobile-warning-icon" style={{
+              fontSize: 56,
+              marginBottom: 20,
+              display: 'inline-block'
+            }}>💻✨</div>
+            <h2 className="mobile-warning-title" style={{
+              fontFamily: 'Caveat, cursive',
+              fontSize: 38,
+              color: '#ff99c8',
+              margin: '0 0 12px 0',
+              textShadow: '0 2px 10px rgba(255, 153, 200, 0.2)'
+            }}>Switch to Tab or Laptop Yaar!</h2>
+            <p className="mobile-warning-text" style={{
+              fontFamily: 'Nunito, sans-serif',
+              fontSize: 16,
+              color: '#e8ddd0',
+              lineHeight: 1.6,
+              margin: '0 0 28px 0'
+            }}>
+              Phone par bilkul maza nahi aayega! This interactive 3D gift room needs a larger screen to explore properly. 🥺
+            </p>
+            <button 
+              onClick={() => setDismissedWarning(true)}
+              className="mobile-warning-btn-dismiss"
+              style={{
+                background: 'rgba(255, 255, 255, 0.1)',
+                border: '1px solid rgba(255, 255, 255, 0.25)',
+                color: '#ff99c8',
+                padding: '12px 28px',
+                borderRadius: 30,
+                fontFamily: 'Nunito, sans-serif',
+                fontSize: 14,
+                fontWeight: 700,
+                cursor: 'pointer',
+                transition: 'all 0.3s ease',
+                outline: 'none'
+              }}
+            >
+              I will try on phone anyway 📱
+            </button>
+          </div>
+        </div>
+      )}
+
       <style>{`
         @keyframes ambientFloat {
           0% { transform: translateY(0) scale(1); opacity: 0.15; }
@@ -622,6 +765,32 @@ export default function GiftRoomPage({ onNext, onPrev }: Props) {
         @keyframes burstParticle {
           0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
           100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+        }
+
+        @keyframes popupScale {
+          0% { transform: scale(0.9) translateY(20px); opacity: 0; }
+          100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+
+        .mobile-warning-icon {
+          animation: floatIcon 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes floatIcon {
+          0% { transform: translateY(0px) rotate(-5deg); }
+          100% { transform: translateY(-10px) rotate(5deg); }
+        }
+
+        .mobile-warning-btn-dismiss:hover {
+          background: #ff99c8 !important;
+          color: #2a2220 !important;
+          border-color: #ff99c8 !important;
+          transform: translateY(-2px);
+          box-shadow: 0 6px 20px rgba(255, 153, 200, 0.3);
+        }
+
+        .mobile-warning-btn-dismiss:active {
+          transform: translateY(0);
         }
       `}</style>
     </div>

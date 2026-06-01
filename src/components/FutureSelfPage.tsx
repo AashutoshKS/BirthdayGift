@@ -68,8 +68,8 @@ export default function FutureSelfPage({ onNext, onPrev }: Props) {
       return {
         id: i,
         left: `${Math.random() * 100}%`,
-        delay: `${Math.random() * 8}s`,
-        duration: `${8 + Math.random() * 8}s`,
+        delay: `${Math.random() * 4}s`,
+        duration: `${2.5 + Math.random() * 3}s`,
         size: type === 'heart' ? 10 + Math.random() * 10 : 7 + Math.random() * 7,
         type,
         color: colors[i % colors.length],
@@ -373,9 +373,8 @@ export default function FutureSelfPage({ onNext, onPrev }: Props) {
               fontFamily: 'Nunito, sans-serif', fontWeight: 600, color: '#4a5568', 
               fontSize: '15px', lineHeight: 1.85
             }}>
-              <p style={{ margin: '0 0 20px 0' }}>You&apos;re going to do amazing things, I just know it.</p>
-              <p style={{ margin: '0 0 20px 0' }}>On the days you feel lost, remember how strong, kind and powerful you are.</p>
-              <p style={{ margin: 0 }}>I&apos;ll always be cheering for you!</p>
+              <p style={{ margin: '0 0 16px 0' }}>Bud you are awesome and may you get whatsoever you desire.. more than whatever you deserve..</p>
+              <p style={{ margin: 0 }}>am always rooting for yo well being silently in the corner..</p>
             </div>
             <div style={{ textAlign: 'center', marginTop: 24, color: '#ff7b93', fontSize: 22, animation: opened ? 'pulse 2s infinite' : 'none' }}>
               ❤
