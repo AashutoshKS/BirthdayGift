@@ -633,7 +633,12 @@ export default function GiftRoomPage({ onNext, onPrev, playSFX }: Props) {
       </div>
 
       {activeItem && activeItem.id === 4 && (
-        <>
+        <div style={{
+          position: 'absolute', inset: 0,
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          padding: '20px',
+          zIndex: 99
+        }}>
           <div 
             onClick={() => setActive(null)} 
             style={{
@@ -641,16 +646,16 @@ export default function GiftRoomPage({ onNext, onPrev, playSFX }: Props) {
               background: 'rgba(26, 16, 37, 0.75)',
               backdropFilter: 'blur(8px)',
               WebkitBackdropFilter: 'blur(8px)',
-              zIndex: 99
+              zIndex: 1
             }}
           />
           <div className="surprise-modal-box" style={{
-            position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)',
+            position: 'relative',
             background: 'linear-gradient(135deg, rgba(58, 11, 72, 0.96), rgba(26, 0, 32, 0.98))',
             border: '2px solid rgba(255, 153, 200, 0.4)',
             padding: '40px 32px 32px 32px', borderRadius: 28,
             boxShadow: '0 24px 60px rgba(0, 0, 0, 0.5), inset 0 1px 2px rgba(255,255,255,0.15)',
-            textAlign: 'center', width: 'clamp(300px, 90vw, 420px)', zIndex: 100,
+            textAlign: 'center', width: 'clamp(300px, 90vw, 420px)', zIndex: 2,
             color: '#fff',
             animation: 'popupScale 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards'
           }}>
@@ -691,7 +696,7 @@ export default function GiftRoomPage({ onNext, onPrev, playSFX }: Props) {
               Ok Sabr Rakhti Hu 🤫
             </button>
           </div>
-        </>
+        </div>
       )}
 
       {activeItem && activeItem.id !== 4 && (
