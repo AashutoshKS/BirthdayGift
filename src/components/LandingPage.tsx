@@ -615,7 +615,7 @@ export default function LandingPage({ onNext }: Props) {
       {/* Header Container for Center Text */}
       <div style={{
         position: 'absolute',
-        top: '12%',
+        top: '10%',
         left: '50%',
         transform: 'translateX(-50%)',
         width: '100%',
@@ -624,12 +624,23 @@ export default function LandingPage({ onNext }: Props) {
         textAlign: 'center',
       }}>
         <h1 style={{
-          fontFamily: 'Caveat, cursive', fontSize: 'clamp(64px,8vw,96px)', fontWeight: 800,
-          color: '#2a1a22', lineHeight: 1.1, marginBottom: 16,
+          fontFamily: 'Caveat, cursive', fontSize: 'clamp(60px,8vw,90px)', fontWeight: 800,
+          color: '#2a1a22', lineHeight: 1.1, margin: 0,
           textShadow: '0 4px 20px rgba(255,255,255,0.9), 0 0 40px rgba(255,255,255,1)'
         }}>
           Happy Birthday Madam Tanisha!
         </h1>
+      </div>
+
+      {/* Action Button Container at the Bottom */}
+      <div style={{
+        position: 'absolute',
+        bottom: '12%',
+        left: '50%',
+        transform: 'translateX(-50%)',
+        zIndex: 25,
+        textAlign: 'center',
+      }}>
         <button 
           className="btn-primary" 
           onClick={() => {
@@ -638,13 +649,14 @@ export default function LandingPage({ onNext }: Props) {
           }} 
           disabled={isStarting}
           style={{ 
-            fontSize: 17, 
-            padding: '16px 44px',
+            fontSize: 18, 
+            padding: '16px 48px',
             opacity: isStarting ? 0.8 : 1,
-            cursor: isStarting ? 'not-allowed' : 'pointer'
+            cursor: isStarting ? 'not-allowed' : 'pointer',
+            boxShadow: '0 10px 30px rgba(255, 123, 154, 0.4)'
           }}
         >
-          {isStarting ? 'starting the journey... 💖' : 'start the journey'}
+          {isStarting ? "Let's Begin... 💖" : "Let's Begin ✨"}
         </button>
       </div>
 
