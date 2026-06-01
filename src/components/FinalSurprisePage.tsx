@@ -2,7 +2,7 @@
 import { useRef, useEffect, useMemo, useState } from 'react'
 import gsap from 'gsap'
 
-interface Props { onNext: () => void; onPrev: () => void; playSFX: (url: string) => void }
+interface Props { onNext: () => void; onPrev: () => void; playSFX: (url: string) => void; toggleMusic?: () => void; isPlaying?: boolean }
 
 // Helper component for floating clouds
 const CloudFluff = ({ bottom, left, right, size, opacity = 1, delay = 0 }: any) => {

@@ -5,7 +5,7 @@ import { useGSAP } from '@gsap/react'
 import { Canvas } from '@react-three/fiber'
 import { Sparkles } from '@react-three/drei'
 
-interface Props { onNext: () => void; onPrev: () => void; playSFX: (url: string) => void }
+interface Props { onNext: () => void; onPrev: () => void; playSFX: (url: string) => void; toggleMusic?: () => void; isPlaying?: boolean }
 
 const CONFETTI_COLORS = ['#9fb1eb', '#f6a5c0', '#a0e2ce', '#f3d88b', '#c492e8', '#ffb347', '#87ceeb']
 const CONFETTI_DATA = Array.from({ length: 55 }, (_, i) => ({

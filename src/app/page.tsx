@@ -131,11 +131,37 @@ export default function Home() {
 
   const pages = [
     <LandingPage key={0} onNext={next} />,
-    <LayersPage key={1} onNext={next} onPrev={prev} playSFX={playSFX} />,
-    <GiftRoomPage key={2} onNext={next} onPrev={prev} playSFX={playSFX} />,
-    <FutureSelfPage key={3} onNext={next} onPrev={prev} playSFX={playSFX} />,
-    <FinalSurprisePage key={4} onNext={next} onPrev={prev} playSFX={playSFX} />,
+    <LayersPage key={1} onNext={next} onPrev={prev} playSFX={playSFX} toggleMusic={toggleMusic} isPlaying={isPlaying} />,
+    <GiftRoomPage key={2} onNext={next} onPrev={prev} playSFX={playSFX} toggleMusic={toggleMusic} isPlaying={isPlaying} />,
+    <FutureSelfPage key={3} onNext={next} onPrev={prev} playSFX={playSFX} toggleMusic={toggleMusic} isPlaying={isPlaying} />,
+    <FinalSurprisePage key={4} onNext={next} onPrev={prev} playSFX={playSFX} toggleMusic={toggleMusic} isPlaying={isPlaying} />,
   ]
+
+  // Expose global controls and listen for custom events so inner components can toggle global audio
+  useEffect(() => {
+    const onToggle = () => toggleMusic()
+    const onPlay = () => { if (audioRef.current) { audioRef.current.play().then(() => setIsPlaying(true)).catch(() => {}) } }
+    const onPause = () => { if (audioRef.current) { audioRef.current.pause(); setIsPlaying(false) } }
+
+    // Attach listeners
+    window.addEventListener('toggle-music', onToggle as EventListener)
+    window.addEventListener('play-music', onPlay as EventListener)
+    window.addEventListener('pause-music', onPause as EventListener)
+
+    // Expose a helper on window for quick control
+    ;(window as any).__toggleMainAudio = toggleMusic
+    ;(window as any).__playMainAudio = onPlay
+    ;(window as any).__pauseMainAudio = onPause
+
+    return () => {
+      window.removeEventListener('toggle-music', onToggle as EventListener)
+      window.removeEventListener('play-music', onPlay as EventListener)
+      window.removeEventListener('pause-music', onPause as EventListener)
+      ;(window as any).__toggleMainAudio = undefined
+      ;(window as any).__playMainAudio = undefined
+      ;(window as any).__pauseMainAudio = undefined
+    }
+  }, [toggleMusic])
 
   if (!isMounted) {
     return <div style={{ background: '#080310', width: '100vw', height: '100vh' }} />

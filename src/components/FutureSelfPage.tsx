@@ -2,7 +2,7 @@
 import { useState, useRef, useEffect, useMemo } from 'react'
 import gsap from 'gsap'
 
-interface Props { onNext: () => void; onPrev: () => void; playSFX: (url: string) => void }
+interface Props { onNext: () => void; onPrev: () => void; playSFX: (url: string) => void; toggleMusic?: () => void; isPlaying?: boolean }
 
 export default function FutureSelfPage({ onNext, onPrev, playSFX }: Props) {
   const [opened, setOpened] = useState(false)

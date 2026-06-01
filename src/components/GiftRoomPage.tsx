@@ -6,7 +6,7 @@ import { useSpring, animated } from '@react-spring/three'
 import * as THREE from 'three'
 import gsap from 'gsap'
 
-interface Props { onNext: () => void; onPrev: () => void; playSFX: (url: string) => void }
+interface Props { onNext: () => void; onPrev: () => void; playSFX: (url: string) => void; toggleMusic?: () => void; isPlaying?: boolean }
 
 
 function Window3D({ isOpened, isActive, onClick }: any) {
@@ -447,7 +447,7 @@ function GiftBox3D({ position, onClick, isOpen, isOpened, isActive }: any) {
   )
 }
 
-export default function GiftRoomPage({ onNext, onPrev, playSFX }: Props) {
+export default function GiftRoomPage({ onNext, onPrev, playSFX, toggleMusic, isPlaying }: Props) {
   const [mounted, setMounted] = useState(false)
   const [opened, setOpened] = useState<Set<number>>(new Set())
   const [active, setActive] = useState<number | null>(null)
@@ -756,6 +756,13 @@ export default function GiftRoomPage({ onNext, onPrev, playSFX }: Props) {
         border: 'none', padding: '10px 24px', borderRadius: 20, cursor: 'pointer',
         fontWeight: 700, color: '#666', fontFamily: 'Nunito', zIndex: 10
       }}>← Back</button>
+
+      {/* Music toggle - ensure this calls the central toggle if provided */}
+      <button onClick={() => { if (toggleMusic) toggleMusic() }} style={{
+        position: 'absolute', bottom: 30, right: 40, background: isPlaying ? 'rgba(255,123,147,0.9)' : 'rgba(255,255,255,0.9)',
+        border: 'none', padding: '10px 16px', borderRadius: 20, cursor: 'pointer',
+        fontWeight: 700, color: isPlaying ? '#fff' : '#333', fontFamily: 'Nunito', zIndex: 10
+      }}>{isPlaying ? 'Pause 🎵' : 'Play 🎵'}</button>
 
       {/* Mobile warning overlay */}
       {!dismissedWarning && isMobile && (
