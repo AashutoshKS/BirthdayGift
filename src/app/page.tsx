@@ -21,9 +21,8 @@ export default function Home() {
     <LayersPage key={1} onNext={next} onPrev={prev} />,
     <GiftRoomPage key={2} onNext={next} onPrev={prev} />,
     <FutureSelfPage key={3} onNext={next} onPrev={prev} />,
-    <TimelinePage key={4} onNext={next} onPrev={prev} />,
-    <FinalSurprisePage key={5} onNext={next} onPrev={prev} />,
-    <CelebrationPage key={6} onPrev={prev} goTo={goTo} />,
+    <FinalSurprisePage key={4} onNext={next} onPrev={prev} />,
+    <CelebrationPage key={5} onPrev={prev} goTo={goTo} />,
   ]
 
   return (

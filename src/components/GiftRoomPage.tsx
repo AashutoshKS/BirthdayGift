@@ -1,95 +1,377 @@
 'use client'
-import { useState } from 'react'
+import { useState, useRef, useEffect, useMemo } from 'react'
+import { Canvas, useFrame } from '@react-three/fiber'
+import { Environment, OrbitControls, Html } from '@react-three/drei'
+import { useSpring, animated } from '@react-spring/three'
+import * as THREE from 'three'
+import gsap from 'gsap'
 
 interface Props { onNext: () => void; onPrev: () => void }
 
-const gifts = [
-  { id: 'laptop', top: '65%', left: '48%', emoji: '💻', msg: 'pagal ho ky alaptop thodi dunga gift meh!' },
-  { id: 'bookshelf', top: '40%', left: '90%', emoji: '📚', msg: 'haan koi acha book de skta..' },
-  { id: 'lamp', top: '62%', left: '36%', emoji: '💡', msg: 'lamp ka kya krogi dimag ki batti waise hi bujhi rhegi..' },
-  { id: 'window', top: '35%', left: '10%', emoji: '🪟', msg: 'yha se kudne ka iraada hai kya..' },
-  { id: 'teddy', top: '75%', left: '23%', emoji: '🧸', msg: 'yaawr teddy to bcche lete hai.. aap bcche ho kya??' },
-  { id: 'giftbox', top: '85%', left: '88%', emoji: '🎁', msg: 'ye surprise haii.. milo to deta hu!' },
-]
+// 3D Hotspot Component
+function Hotspot3D({ position, emoji, isOpened, isActive, onClick }: any) {
+  return (
+    <Html position={position} center zIndexRange={[100, 0]}>
+      <div 
+        onClick={(e) => { e.stopPropagation(); onClick(); }}
+        style={{
+          width: 32, height: 32, borderRadius: '50%',
+          background: isActive ? '#f4879a' : (isOpened ? '#e8ddd0' : '#fff'),
+          border: `2px solid ${isActive ? '#fff' : '#e8ddd0'}`,
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          cursor: 'pointer', boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+          transform: isActive ? 'scale(1.15)' : 'scale(1)',
+          transition: 'all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275)'
+        }}
+      >
+        {isOpened && !isActive ? <span style={{ fontSize: 16 }}>{emoji}</span> : <span style={{ fontSize: 20, color: isActive ? '#fff' : '#b8a694' }}>+</span>}
+      </div>
+    </Html>
+  )
+}
 
-export default function GiftRoomPage({ onNext, onPrev }: Props) {
-  const [opened, setOpened] = useState<Set<number>>(new Set())
-  const [active, setActive] = useState<number | null>(null)
+function RoomArchitecture() {
+  return (
+    <group>
+      {/* Floor */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
+        <planeGeometry args={[20, 20]} />
+        <meshStandardMaterial color="#d4c3b3" roughness={0.9} />
+      </mesh>
+      
+      {/* Circular Rug */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]} receiveShadow>
+        <circleGeometry args={[4, 64]} />
+        <meshStandardMaterial color="#f8f4f0" roughness={1} />
+      </mesh>
 
-  const toggle = (i: number) => {
-    setOpened(prev => { const n = new Set(prev); n.add(i); return n })
-    setActive(active === i ? null : i)
-  }
+      {/* Back Wall */}
+      <mesh position={[0, 3, -4]} receiveShadow>
+        <planeGeometry args={[20, 6]} />
+        <meshStandardMaterial color="#f8f5f0" roughness={1} />
+      </mesh>
+      {/* Wainscoting */}
+      <mesh position={[0, 0.5, -3.95]} receiveShadow>
+        <boxGeometry args={[20, 1.0, 0.1]} />
+        <meshStandardMaterial color="#ffffff" roughness={0.5} />
+      </mesh>
+      <mesh position={[0, 1.0, -3.9]} receiveShadow>
+        <boxGeometry args={[20, 0.05, 0.15]} />
+        <meshStandardMaterial color="#ffffff" roughness={0.5} />
+      </mesh>
+    </group>
+  )
+}
+
+function Table3D({ children, position }: any) {
+  return (
+    <group position={position}>
+      <mesh position={[0, 0.8, 0]} castShadow receiveShadow>
+        <boxGeometry args={[3.2, 0.1, 1.8]} />
+        <meshStandardMaterial color="#403028" roughness={0.7} />
+      </mesh>
+      <mesh position={[-1.4, 0.4, -0.7]} castShadow>
+        <boxGeometry args={[0.1, 0.8, 0.1]} />
+        <meshStandardMaterial color="#403028" roughness={0.7} />
+      </mesh>
+      <mesh position={[1.4, 0.4, -0.7]} castShadow>
+        <boxGeometry args={[0.1, 0.8, 0.1]} />
+        <meshStandardMaterial color="#403028" roughness={0.7} />
+      </mesh>
+      <mesh position={[-1.4, 0.4, 0.7]} castShadow>
+        <boxGeometry args={[0.1, 0.8, 0.1]} />
+        <meshStandardMaterial color="#403028" roughness={0.7} />
+      </mesh>
+      <mesh position={[1.4, 0.4, 0.7]} castShadow>
+        <boxGeometry args={[0.1, 0.8, 0.1]} />
+        <meshStandardMaterial color="#403028" roughness={0.7} />
+      </mesh>
+      {children}
+    </group>
+  )
+}
+
+function Laptop3D({ isGlowing, onClick, isOpened, isActive }: any) {
+  const emissiveMaterialRef = useRef<THREE.MeshStandardMaterial>(null)
+  
+  useEffect(() => {
+    if (emissiveMaterialRef.current) {
+      gsap.to(emissiveMaterialRef.current, {
+        emissiveIntensity: isGlowing ? 4.0 : 0.2,
+        duration: 0.8, ease: 'power2.out'
+      })
+    }
+  }, [isGlowing])
+
+  const heartShape = useMemo(() => {
+    const s = new THREE.Shape()
+    s.moveTo(0.25, 0.25)
+    s.bezierCurveTo(0.25, 0.25, 0.2, 0, 0, 0)
+    s.bezierCurveTo(-0.3, 0, -0.3, 0.35, -0.3, 0.35)
+    s.bezierCurveTo(-0.3, 0.55, -0.1, 0.77, 0.25, 0.95)
+    s.bezierCurveTo(0.6, 0.77, 0.8, 0.55, 0.8, 0.35)
+    s.bezierCurveTo(0.8, 0.35, 0.8, 0, 0.5, 0)
+    s.bezierCurveTo(0.35, 0, 0.25, 0.25, 0.25, 0.25)
+    return s
+  }, [])
 
   return (
-    <div className="card" style={{
-      backgroundImage: 'url(/cozy_room_bg.png)',
-      backgroundSize: 'cover',
-      backgroundPosition: 'center',
-      position: 'relative',
-      overflow: 'hidden',
-      minHeight: '100vh'
+    <group position={[0.4, 0.87, -0.1]} rotation={[0, -0.1, 0]} onClick={(e) => { e.stopPropagation(); onClick(); }}>
+      <mesh castShadow receiveShadow>
+        <boxGeometry args={[1.2, 0.05, 0.8]} />
+        <meshStandardMaterial color="#e0e5eb" roughness={0.2} metalness={0.7} />
+      </mesh>
+      <mesh position={[0, 0.03, 0.1]}>
+        <boxGeometry args={[1.1, 0.01, 0.5]} />
+        <meshStandardMaterial color="#1a202c" roughness={0.9} />
+      </mesh>
+      
+      <group position={[0, 0.02, -0.38]} rotation={[-Math.PI / 6, 0, 0]}>
+        <mesh position={[0, 0.4, 0]} castShadow>
+          <boxGeometry args={[1.2, 0.8, 0.03]} />
+          <meshStandardMaterial color="#e0e5eb" roughness={0.2} metalness={0.7} />
+        </mesh>
+        <mesh position={[0, 0.4, 0.02]}>
+          <planeGeometry args={[1.1, 0.7]} />
+          <meshStandardMaterial ref={emissiveMaterialRef} color="#0a192f" emissive="#ffadc0" emissiveIntensity={0.2} />
+        </mesh>
+        <mesh position={[-0.05, 0.3, 0.03]} scale={[0.3, 0.3, 0.3]} rotation={[0, 0, Math.PI]}>
+          <shapeGeometry args={[heartShape]} />
+          <meshBasicMaterial color="#ff4757" depthWrite={false} />
+        </mesh>
+      </group>
+      <Hotspot3D position={[0, 0.8, -0.2]} emoji="💻" isOpened={isOpened} isActive={isActive} onClick={onClick} />
+    </group>
+  )
+}
+
+function Lamp3D({ isOn, onClick, isOpened, isActive }: any) {
+  return (
+    <group position={[-1.0, 0.85, -0.3]} onClick={(e) => { e.stopPropagation(); onClick(); }}>
+      <mesh position={[0, 0.05, 0]} castShadow>
+        <cylinderGeometry args={[0.2, 0.25, 0.1, 16]} />
+        <meshStandardMaterial color="#cca870" metalness={0.8} />
+      </mesh>
+      <mesh position={[0, 0.3, 0]} castShadow>
+        <cylinderGeometry args={[0.02, 0.04, 0.5, 16]} />
+        <meshStandardMaterial color="#cca870" metalness={0.8} />
+      </mesh>
+      <mesh position={[0, 0.6, 0]} castShadow>
+        <coneGeometry args={[0.35, 0.4, 32]} />
+        <meshStandardMaterial color="#ffffff" transparent opacity={0.9} />
+      </mesh>
+      {isOn && <pointLight position={[0, 0.5, 0]} intensity={2.5} distance={5} color="#ffe8b0" />}
+      <Hotspot3D position={[0, 0.9, 0]} emoji="💡" isOpened={isOpened} isActive={isActive} onClick={onClick} />
+    </group>
+  )
+}
+
+function Bookshelf3D({ isBookFallen, onClick, isOpened, isActive }: any) {
+  const { position: bookPos, rotation: bookRot } = useSpring({
+    position: isBookFallen ? [1.5, 0.11, -0.5] : [1.4, 1.15, -1.8],
+    rotation: isBookFallen ? [-Math.PI / 2, 0, 0] : [0, 0, 0],
+    config: { tension: 170, friction: 26 }
+  })
+
+  return (
+    <group>
+      <group position={[1.4, 0.6, -1.8]}>
+        <mesh position={[0, 0, 0]} castShadow receiveShadow>
+          <boxGeometry args={[1.5, 1.2, 0.4]} />
+          <meshStandardMaterial color="#7a5c40" />
+        </mesh>
+        <mesh position={[0, 0, 0.21]}>
+          <boxGeometry args={[1.4, 1.1, 0.1]} />
+          <meshStandardMaterial color="#5a422d" />
+        </mesh>
+        <mesh position={[0, 0, 0.15]} castShadow>
+          <boxGeometry args={[1.4, 0.05, 0.3]} />
+          <meshStandardMaterial color="#7a5c40" />
+        </mesh>
+      </group>
+
+      <animated.group position={bookPos as any} rotation={bookRot as any} onClick={(e) => { e.stopPropagation(); onClick(); }}>
+        <mesh castShadow receiveShadow>
+          <boxGeometry args={[0.8, 1.0, 0.2]} />
+          <meshStandardMaterial color="#4a7a8c" />
+        </mesh>
+        <mesh position={[0, 0, 0.101]}>
+          <planeGeometry args={[0.6, 0.9]} />
+          <meshStandardMaterial color="#f0d8c0" />
+        </mesh>
+        <Html position={[0, 0, 0.11]} transform center>
+          <div style={{ color: '#2d4a57', fontFamily: 'serif', fontSize: 14, fontWeight: 'bold' }}>Our<br/>Story</div>
+        </Html>
+        <Hotspot3D position={[0, 0.7, 0]} emoji="📖" isOpened={isOpened} isActive={isActive} onClick={onClick} />
+      </animated.group>
+    </group>
+  )
+}
+
+function GiftBox3D({ position, onClick, isOpen, isOpened, isActive }: any) {
+  const { lidRotation, lidPosition } = useSpring({
+    lidRotation: isOpen ? [Math.PI / 4, 0, 0] : [0, 0, 0],
+    lidPosition: isOpen ? [0, 0.4, 0.6] : [0, 0.55, 0],
+    config: { tension: 200, friction: 20 }
+  })
+
+  return (
+    <group position={position} onClick={(e) => { e.stopPropagation(); onClick(); }}>
+      {/* Box Base (Hollow container) */}
+      <mesh position={[0, 0.25, 0]} castShadow receiveShadow>
+        <boxGeometry args={[0.9, 0.5, 0.9]} />
+        <meshStandardMaterial color="#3a0b48" />
+      </mesh>
+      <mesh position={[0, 0.26, 0]}>
+        <boxGeometry args={[0.85, 0.5, 0.85]} />
+        <meshStandardMaterial color="#1a0020" />
+      </mesh>
+      <mesh position={[0, 0.25, 0.46]}>
+        <boxGeometry args={[0.15, 0.5, 0.02]} />
+        <meshStandardMaterial color="#ff1030" />
+      </mesh>
+      <mesh position={[0, 0.25, -0.46]}>
+        <boxGeometry args={[0.15, 0.5, 0.02]} />
+        <meshStandardMaterial color="#ff1030" />
+      </mesh>
+      <mesh position={[0.46, 0.25, 0]}>
+        <boxGeometry args={[0.02, 0.5, 0.15]} />
+        <meshStandardMaterial color="#ff1030" />
+      </mesh>
+      <mesh position={[-0.46, 0.25, 0]}>
+        <boxGeometry args={[0.02, 0.5, 0.15]} />
+        <meshStandardMaterial color="#ff1030" />
+      </mesh>
+
+      {/* Box Lid */}
+      <animated.group position={lidPosition as any} rotation={lidRotation as any} castShadow>
+        <mesh>
+          <boxGeometry args={[0.95, 0.15, 0.95]} />
+          <meshStandardMaterial color="#3a0b48" />
+        </mesh>
+        <mesh position={[0, 0.08, 0]}>
+          <boxGeometry args={[0.15, 0.02, 0.95]} />
+          <meshStandardMaterial color="#ff1030" />
+        </mesh>
+        <mesh position={[0, 0.08, 0]}>
+          <boxGeometry args={[0.95, 0.02, 0.15]} />
+          <meshStandardMaterial color="#ff1030" />
+        </mesh>
+        <mesh position={[0, 0.15, 0]}>
+          <torusGeometry args={[0.12, 0.04, 16, 32]} />
+          <meshStandardMaterial color="#ff1030" />
+        </mesh>
+        <mesh position={[0, 0.15, 0]} rotation={[0, Math.PI / 2, 0]}>
+          <torusGeometry args={[0.12, 0.04, 16, 32]} />
+          <meshStandardMaterial color="#ff1030" />
+        </mesh>
+      </animated.group>
+
+      <Hotspot3D position={[0, 0.9, 0]} emoji="🎁" isOpened={isOpened} isActive={isActive} onClick={onClick} />
+    </group>
+  )
+}
+
+export default function GiftRoomPage({ onNext, onPrev }: Props) {
+  const [mounted, setMounted] = useState(false)
+  const [opened, setOpened] = useState<Set<number>>(new Set())
+  const [active, setActive] = useState<number | null>(null)
+  
+  const [lampOn, setLampOn] = useState(true)
+  const [laptopGlow, setLaptopGlow] = useState(false)
+  const [bookFallen, setBookFallen] = useState(false)
+  const [giftOpen, setGiftOpen] = useState(false)
+
+  useEffect(() => { setMounted(true) }, [])
+
+  const toggle = (id: number) => {
+    setActive(active === id ? null : id)
+    if (!opened.has(id)) {
+      setOpened(prev => {
+        const next = new Set(prev)
+        next.add(id)
+        return next
+      })
+    }
+    
+    if (id === 1) setLampOn(!lampOn)
+    if (id === 2) setLaptopGlow(!laptopGlow)
+    if (id === 3) setBookFallen(!bookFallen)
+    if (id === 4) setGiftOpen(!giftOpen)
+  }
+
+  const items = [
+    { id: 1, title: 'The Warm Lamp', desc: 'Illuminating all those late night talks.' },
+    { id: 2, title: 'The Shared Screen', desc: 'Hours of movies and laughter across the miles.' },
+    { id: 3, title: 'Our Storybook', desc: 'Every chapter with you is my favourite.' },
+    { id: 4, title: 'A Hidden Surprise', desc: 'A special treasure waiting to be discovered!' }
+  ]
+
+  const activeItem = active ? items.find(i => i.id === active) : null
+  const allFound = opened.size === 4
+
+  return (
+    <div className="card" style={{ 
+      position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh',
+      background: '#2a2220', overflow: 'hidden'
     }}>
-      {/* Title Overlay */}
-      <div style={{ position: 'absolute', top: 40, left: 0, right: 0, textAlign: 'center', zIndex: 10 }}>
-        <h2 style={{ fontFamily: 'Caveat, cursive', fontSize: 64, color: '#32283e', margin: 0, textShadow: '0 2px 10px rgba(255,255,255,1), 0 0 30px rgba(255,255,255,1)' }}>
-          Gift Room 🎁
-        </h2>
-        <p style={{ fontFamily: 'DM Sans, sans-serif', fontSize: 20, color: '#4a3a28', fontWeight: 600, marginTop: 12, textShadow: '0 2px 5px rgba(255,255,255,1)' }}>
-          Click on anything to see your surprise!
-        </p>
+      {mounted && (
+        <Canvas shadows camera={{ position: [0, 2.8, 6.5], fov: 48 }}>
+          <Environment preset="city" />
+          <ambientLight intensity={0.4} />
+          <directionalLight castShadow position={[5, 5, 2]} intensity={0.5} shadow-mapSize={[1024, 1024]} />
+          
+          <RoomArchitecture />
+          
+          <Table3D position={[-1.0, 0, -1.0]}>
+            <Lamp3D isOn={lampOn} onClick={() => toggle(1)} isOpened={opened.has(1)} isActive={active === 1} />
+            <Laptop3D isGlowing={laptopGlow} onClick={() => toggle(2)} isOpened={opened.has(2)} isActive={active === 2} />
+          </Table3D>
+
+          <Bookshelf3D isBookFallen={bookFallen} onClick={() => toggle(3)} isOpened={opened.has(3)} isActive={active === 3} />
+
+          <GiftBox3D position={[2.2, 0.02, -0.5]} isOpen={giftOpen} onClick={() => toggle(4)} isOpened={opened.has(4)} isActive={active === 4} />
+
+          <OrbitControls enablePan={false} maxPolarAngle={Math.PI / 2 - 0.05} minDistance={3} maxDistance={8} />
+        </Canvas>
+      )}
+
+      {/* Minimal Overlay UI */}
+      <div style={{ position: 'absolute', top: 30, left: 0, right: 0, textAlign: 'center', pointerEvents: 'none' }}>
+        <h2 style={{ fontFamily: 'Caveat', fontSize: 42, color: '#4a3a30' }}>Explore The Room</h2>
+        <p style={{ color: '#6a5a50', fontSize: 16 }}>{opened.size} / 4 memories found</p>
       </div>
 
-      {/* Clickable hotspots */}
-      {gifts.map((g, i) => (
-        <button key={i} onClick={() => toggle(i)} style={{
-          position: 'absolute', left: g.left, top: g.top,
-          transform: `translate(-50%, -50%) ${active === i ? 'scale(1.15)' : 'scale(1)'}`,
-          background: '#ffffff',
-          border: `2px solid #d4c5f9`,
-          borderRadius: '50%', width: 56, height: 56,
-          fontSize: opened.has(i) ? 30 : 28, cursor: 'pointer', zIndex: 15,
-          color: '#b886ee',
-          fontWeight: 400,
-          boxShadow: '0 4px 12px rgba(184, 134, 238, 0.4), 0 0 10px rgba(255, 255, 255, 0.8)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          transition: 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
-        }}>
-          {opened.has(i) ? g.emoji : '+'}
-        </button>
-      ))}
-
-      {/* Message popup */}
-      {active !== null && (
+      {activeItem && (
         <div style={{
-          position: 'absolute', bottom: 120, left: '50%', transform: 'translateX(-50%) rotate(-2deg)',
-          background: '#fffbf0', borderRadius: 8, padding: '30px 40px',
-          boxShadow: '4px 12px 40px rgba(0,0,0,.2)', zIndex: 30,
-          maxWidth: 480, width: '90%', textAlign: 'center',
-          animation: 'pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+          position: 'absolute', bottom: 120, left: '50%', transform: 'translateX(-50%)',
+          background: 'rgba(255, 255, 255, 0.95)', backdropFilter: 'blur(10px)',
+          padding: '24px 32px', borderRadius: 16, boxShadow: '0 8px 32px rgba(0,0,0,0.15)',
+          textAlign: 'center', width: 'clamp(300px, 80vw, 400px)', zIndex: 10
         }}>
-          {/* Tape */}
-          <div style={{
-            position: 'absolute', top: -16, left: '50%', transform: 'translateX(-50%) rotate(3deg)',
-            width: 140, height: 38, background: 'rgba(184, 134, 238, 0.85)',
-            boxShadow: '2px 4px 8px rgba(0,0,0,0.1)', borderRadius: 2
-          }} />
-          <div style={{ fontSize: 54, marginBottom: 16 }}>{gifts[active].emoji}</div>
-          <p style={{ fontFamily: 'Caveat, cursive', fontSize: 36, color: '#32283e', lineHeight: 1.4, margin: 0 }}>
-            {gifts[active].msg}
-          </p>
+          <h3 style={{ fontFamily: 'Caveat', fontSize: 28, color: '#333', margin: '0 0 10px 0' }}>{activeItem.title}</h3>
+          <p style={{ color: '#555', fontSize: 16, lineHeight: 1.5, margin: 0 }}>{activeItem.desc}</p>
         </div>
       )}
 
-      {/* Nav */}
-      <div style={{ position: 'absolute', bottom: 30, left: 40, right: 40, display: 'flex', justifyContent: 'space-between', zIndex: 20 }}>
-        <button className="btn-purple" onClick={onPrev} style={{ fontSize: 16, padding: '12px 28px', background: 'rgba(255,255,255,0.8)', color: '#554865', borderRadius: 25, border: 'none', fontWeight: 600, cursor: 'pointer', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}>
-          ← Back
-        </button>
-        <button className="btn-primary" onClick={onNext} style={{ fontSize: 16, padding: '12px 32px', background: '#b886ee', color: 'white', borderRadius: 25, border: 'none', fontWeight: 700, cursor: 'pointer', boxShadow: '0 4px 16px rgba(184, 134, 238, 0.4)' }}>
-          {opened.size >= gifts.length ? 'A Note For You →' : `Find ${gifts.length - opened.size} more gifts!`}
-        </button>
-      </div>
+      {allFound && (
+        <div style={{ position: 'absolute', bottom: 40, left: 0, right: 0, display: 'flex', justifyContent: 'center', zIndex: 10 }}>
+          <button onClick={onNext} style={{
+            background: 'linear-gradient(135deg, #f4c0d8, #e880a8)',
+            color: 'white', border: 'none', padding: '16px 40px',
+            borderRadius: 30, fontSize: 18, fontWeight: 700, fontFamily: 'Nunito',
+            cursor: 'pointer', boxShadow: '0 4px 15px rgba(232, 128, 168, 0.4)'
+          }}>
+            Open The Final Letter 💌
+          </button>
+        </div>
+      )}
+
+      <button onClick={onPrev} style={{
+        position: 'absolute', bottom: 30, left: 40, background: 'rgba(255,255,255,0.7)',
+        border: 'none', padding: '10px 24px', borderRadius: 20, cursor: 'pointer',
+        fontWeight: 700, color: '#666', fontFamily: 'Nunito', zIndex: 10
+      }}>← Back</button>
     </div>
   )
 }

@@ -1,115 +1,213 @@
 'use client'
-import { useState } from 'react'
+import { useRef, useEffect, useMemo } from 'react'
+import gsap from 'gsap'
 
 interface Props { onNext: () => void; onPrev: () => void }
 
-interface Star {
-  left: number; top: number; size: number; opacity: number; duration: number;
+// Helper component for floating clouds
+const CloudFluff = ({ bottom, left, right, size, opacity = 1, delay = 0 }: any) => {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    gsap.to(ref.current, {
+      y: '+=12',
+      duration: 3 + Math.random() * 2,
+      yoyo: true,
+      repeat: -1,
+      ease: 'sine.inOut',
+      delay
+    })
+  }, [delay])
+  
+  return (
+    <div ref={ref} style={{
+      position: 'absolute', bottom, left, right,
+      width: size, height: size,
+      borderRadius: '50%',
+      background: 'linear-gradient(180deg, rgba(185, 120, 225, 0.95) 0%, rgba(135, 65, 175, 1) 100%)',
+      opacity,
+      boxShadow: 'inset 0 15px 30px rgba(255,255,255,0.12)'
+    }} />
+  )
 }
 
-// Deterministic star positions computed once at module load
-const STARS: Star[] = Array.from({ length: 24 }, (_, i) => ({
-  left: (i * 4.2 + 3) % 100,
-  top: (i * 3.7 + 5) % 80,
-  size: i % 3 === 0 ? 4 : 2,
-  opacity: 0.3 + (i % 5) * 0.1,
-  duration: 1.5 + (i % 4) * 0.5,
-}))
-
 export default function FinalSurprisePage({ onNext, onPrev }: Props) {
-  const [revealed, setRevealed] = useState(false)
+  const cardRef = useRef<HTMLDivElement>(null)
+
+  // Generate deterministic but random-looking glitter positions
+  const glitter = useMemo(() => Array.from({ length: 45 }, (_, i) => ({
+    left: (i * 17.3) % 100,
+    top: (i * 23.7) % 100,
+    size: i % 2 === 0 ? '+' : '.',
+    scale: 0.6 + (i % 5) * 0.2,
+    opacity: 0.2 + (i % 4) * 0.15,
+    duration: 2 + (i % 3) * 1.5,
+    delay: (i % 5) * 0.5
+  })), [])
+
+  useEffect(() => {
+    // Float the letter card in smoothly
+    gsap.fromTo(cardRef.current, 
+      { y: 40, opacity: 0, rotateZ: -5 }, 
+      { y: 0, opacity: 1, rotateZ: -2, duration: 1.5, ease: 'back.out(1.2)' }
+    )
+    
+    // Gentle continuous hover
+    gsap.to(cardRef.current, {
+      y: '+=8',
+      rotation: '+=0.5',
+      duration: 4,
+      yoyo: true,
+      repeat: -1,
+      ease: 'sine.inOut'
+    })
+  }, [])
 
   return (
-    <div className="card" style={{ overflow: 'hidden' }}>
-      {/* purple dreamy bg */}
-      <div style={{
-        position: 'absolute', inset: 0,
-        background: 'linear-gradient(160deg,#2a1060 0%,#5a2090 50%,#8040c0 100%)',
-        borderRadius: 0,
-      }} />
-
-      {/* Stars */}
-      {STARS.map((s, i) => (
+    <div className="card" style={{ 
+      position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh',
+      background: 'radial-gradient(circle at 50% 30%, #763b87 0%, #522769 50%, #301444 100%)',
+      overflow: 'hidden',
+      display: 'flex', alignItems: 'center', justifyContent: 'center'
+    }}>
+      
+      {/* Glitter Stars & Firefly Bugs */}
+      {glitter.map((g, i) => (
         <div key={i} style={{
           position: 'absolute',
-          left: `${s.left}%`,
-          top: `${s.top}%`,
-          width: s.size,
-          height: s.size,
-          borderRadius: '50%',
-          background: '#fff',
-          opacity: s.opacity,
-          animation: `glow ${s.duration}s ease-in-out infinite`,
-        }} />
+          left: `${g.left}%`, top: `${g.top}%`,
+          color: '#ffefa0',
+          fontSize: g.size === '+' ? `${18 * g.scale}px` : `${32 * g.scale}px`,
+          opacity: g.opacity,
+          animation: `twinkle ${g.duration}s ease-in-out infinite alternate ${g.delay}s`,
+          textShadow: '0 0 6px rgba(255, 239, 160, 0.9)',
+          fontFamily: 'sans-serif',
+          lineHeight: 0,
+          pointerEvents: 'none'
+        }}>
+          {g.size}
+        </div>
       ))}
 
-      {/* Clouds bottom */}
-      <svg style={{ position: 'absolute', bottom: 0, left: 0, right: 0, width: '100%' }} viewBox="0 0 900 120" preserveAspectRatio="none">
-        <path d="M0,80 Q150,40 300,70 Q450,100 600,60 Q750,20 900,60 L900,120 L0,120 Z" fill="rgba(200,150,255,.3)" />
-        <path d="M0,95 Q200,60 400,85 Q600,110 800,75 L900,80 L900,120 L0,120 Z" fill="rgba(255,200,240,.2)" />
-      </svg>
-
-      {/* String lights */}
-      <svg style={{ position: 'absolute', top: 0, left: 0, width: '100%', pointerEvents: 'none' }} viewBox="0 0 900 70">
-        <path d="M-10,8 Q110,45 230,14 Q350,45 450,8 Q560,45 680,12 Q800,45 910,8"
-          fill="none" stroke="rgba(255,220,100,.5)" strokeWidth="1.5" />
-        {[80, 210, 360, 490, 640, 790].map((x, i) => (
+      {/* Fairy Lights SVG String */}
+      <svg style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '30vh', pointerEvents: 'none' }} preserveAspectRatio="none" viewBox="0 0 1000 150">
+        {/* Wires */}
+        <path d="M-50,20 Q150,110 350,30 Q550,120 750,40 Q900,110 1050,30" fill="none" stroke="rgba(255,240,180,0.3)" strokeWidth="1.5" />
+        <path d="M-50,60 Q100,10 250,50 Q450,130 650,20 Q850,70 1050,50" fill="none" stroke="rgba(255,240,180,0.15)" strokeWidth="1" />
+        
+        {/* Light Bulbs */}
+        {[
+          {x: 50, y: 55}, {x: 180, y: 78}, {x: 280, y: 55}, {x: 350, y: 30},
+          {x: 450, y: 75}, {x: 550, y: 88}, {x: 650, y: 70}, {x: 750, y: 40},
+          {x: 850, y: 80}, {x: 950, y: 65}, {x: 120, y: 25}, {x: 600, y: 50}
+        ].map((pos, i) => (
           <g key={i}>
-            <circle cx={x} cy={i % 2 === 0 ? 42 : 32} r="6" fill="#f9d96e" opacity=".9" />
-            <circle cx={x} cy={i % 2 === 0 ? 42 : 32} r="14" fill="#f9d96e" opacity=".15" />
+            <line x1={pos.x} y1={pos.y - 12} x2={pos.x} y2={pos.y} stroke="rgba(255,240,180,0.5)" strokeWidth="1.5" />
+            <circle cx={pos.x} cy={pos.y} r="3" fill="#ffefa0" />
+            <circle cx={pos.x} cy={pos.y} r="12" fill="#ffefa0" opacity="0.35" filter="blur(4px)" />
+            <circle cx={pos.x} cy={pos.y} r="28" fill="#ffefa0" opacity="0.15" filter="blur(8px)" />
           </g>
         ))}
       </svg>
 
-      <div style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 520, padding: '60px 40px' }}>
-        {!revealed ? (
-          <div style={{ textAlign: 'center', animation: 'fadeInUp 0.6s ease forwards' }}>
-            <h2 style={{ fontFamily: 'Caveat, cursive', fontSize: 52, color: '#fff', marginBottom: 12 }}>
-              One Last Thing... ♡
-            </h2>
-            <p style={{ color: 'rgba(255,255,255,.8)', fontSize: 15, lineHeight: 1.7, marginBottom: 32, maxWidth: 400 }}>
-              You&apos;ve made so many days better just by being you. Every single one.
-            </p>
-            <button
-              className="btn-primary"
-              onClick={() => setRevealed(true)}
-              style={{ background: 'linear-gradient(135deg,#f4c0d8,#e880a8)', boxShadow: '0 4px 24px rgba(240,128,168,.4)' }}
-            >
-              Here&apos;s Your Surprise ✨
-            </button>
-          </div>
-        ) : (
-          <div style={{
-            background: 'rgba(255,255,255,.12)', backdropFilter: 'blur(20px)',
-            borderRadius: 24, padding: '40px 48px', textAlign: 'center',
-            border: '1.5px solid rgba(255,255,255,.25)',
-            animation: 'pop 0.5s ease forwards',
-            maxWidth: 520,
-          }}>
-            <div style={{ fontSize: 56, marginBottom: 16 }}>🎂</div>
-            <h2 style={{ fontFamily: 'Caveat, cursive', fontSize: 52, color: '#fff', lineHeight: 1.1, marginBottom: 16 }}>
-              Happy Birthday Tanisha!
-            </h2>
-            <p style={{ color: 'rgba(255,255,255,.9)', fontSize: 16, lineHeight: 1.8, marginBottom: 12 }}>
-              Keep shining, keep smiling
-            </p>
-            <p style={{ color: 'rgba(255,255,255,.9)', fontSize: 16, lineHeight: 1.8, marginBottom: 28 }}>
-              and keep being <strong>YOU</strong>.
-            </p>
-            <div style={{ fontSize: 28, marginBottom: 28 }}>♡</div>
-            <button className="btn-primary" onClick={onNext}
-              style={{ background: 'linear-gradient(135deg,#f4c0d8,#e880a8)', boxShadow: '0 4px 24px rgba(240,128,168,.4)' }}>
-              It&apos;s Your Day! 🎉
-            </button>
-          </div>
-        )}
+      {/* Clouds Bottom Left */}
+      <CloudFluff bottom={-80} left={-100} size={300} opacity={0.8} delay={0} />
+      <CloudFluff bottom={-20} left={100} size={180} opacity={0.7} delay={0.5} />
+      <CloudFluff bottom={40} left={-40} size={220} opacity={0.85} delay={1.2} />
+      <CloudFluff bottom={-50} left={220} size={150} opacity={0.6} delay={0.8} />
+
+      {/* Clouds Bottom Right */}
+      <CloudFluff bottom={-100} right={-80} size={350} opacity={0.8} delay={0.2} />
+      <CloudFluff bottom={30} right={30} size={240} opacity={0.85} delay={1.5} />
+      <CloudFluff bottom={-30} right={180} size={170} opacity={0.7} delay={0.7} />
+      <CloudFluff bottom={-10} right={280} size={130} opacity={0.5} delay={1.1} />
+
+      {/* The Paper Letter Card */}
+      <div ref={cardRef} style={{
+        position: 'relative',
+        background: '#fcf6f9', // Pale pink-white paper
+        width: 'clamp(320px, 85vw, 680px)',
+        padding: 'clamp(40px, 5vw, 60px) clamp(30px, 4vw, 50px)',
+        borderRadius: 4,
+        boxShadow: '0 24px 60px rgba(0,0,0,0.25), inset 0 0 40px rgba(255,255,255,0.7)',
+        transform: 'rotate(-2deg)', // Initial rotation, overridden by GSAP
+        textAlign: 'center',
+        zIndex: 10
+      }}>
+        <h2 style={{ fontFamily: 'Caveat, cursive', fontSize: 'clamp(32px, 4vw, 42px)', color: '#3d3338', margin: '0 0 16px 0', fontWeight: 600 }}>
+          One Last Thing... <span style={{ color: '#ff7b9a', fontSize: '0.85em', verticalAlign: 'middle' }}>♡</span>
+        </h2>
+        
+        <p style={{ fontFamily: 'Nunito, sans-serif', fontSize: 'clamp(14px, 1.5vw, 17px)', color: '#5d5358', fontWeight: 700, margin: '0 0 35px 0', letterSpacing: '0.2px' }}>
+          You&apos;ve made so many days better just by being you.
+        </p>
+
+        <h1 style={{ fontFamily: 'Caveat, cursive', fontSize: 'clamp(52px, 6vw, 68px)', color: '#3d3338', margin: '0 0 25px 0', letterSpacing: '1px', fontWeight: 700 }}>
+          Happy Birthday!
+        </h1>
+
+        <p style={{ fontFamily: 'Nunito, sans-serif', fontSize: 'clamp(15px, 1.8vw, 18px)', color: '#5d5358', fontWeight: 700, margin: '0 0 30px 0', lineHeight: 1.6, letterSpacing: '0.2px' }}>
+          Keep shining, keep smiling and<br/>keep being YOU!
+        </p>
+
+        <svg viewBox="0 0 24 24" style={{ width: 56, height: 56, stroke: '#ff7b9a', strokeWidth: 2, fill: 'none', margin: '0 auto', display: 'block' }}>
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+
+        {/* Overlapping Pill Button */}
+        <button 
+          onClick={onNext}
+          style={{
+            position: 'absolute',
+            bottom: -24, 
+            left: '50%',
+            transform: 'translateX(-50%)',
+            background: 'linear-gradient(90deg, #b062c9, #974db0)',
+            color: 'white',
+            border: 'none',
+            borderRadius: 30,
+            padding: '14px 38px',
+            fontSize: '16px',
+            fontWeight: 800,
+            fontFamily: 'Nunito, sans-serif',
+            cursor: 'pointer',
+            boxShadow: '0 8px 24px rgba(136, 59, 163, 0.45), inset 0 2px 4px rgba(255,255,255,0.25)',
+            whiteSpace: 'nowrap',
+            transition: 'transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.2s ease',
+            zIndex: 11
+          }}
+          onMouseEnter={(e) => { 
+            e.currentTarget.style.transform = 'translateX(-50%) translateY(-3px)'; 
+            e.currentTarget.style.boxShadow = '0 12px 28px rgba(136, 59, 163, 0.55), inset 0 2px 4px rgba(255,255,255,0.25)' 
+          }}
+          onMouseLeave={(e) => { 
+            e.currentTarget.style.transform = 'translateX(-50%) translateY(0)'; 
+            e.currentTarget.style.boxShadow = '0 8px 24px rgba(136, 59, 163, 0.45), inset 0 2px 4px rgba(255,255,255,0.25)' 
+          }}
+        >
+          Here&apos;s Your Surprise ✨
+        </button>
       </div>
 
-      <button onClick={onPrev} style={{
-        position: 'absolute', bottom: 20, left: 40, fontSize: 13, padding: '8px 20px',
-        background: 'rgba(255,255,255,.15)', border: '1.5px solid rgba(255,255,255,.3)',
-        borderRadius: 50, color: '#fff', cursor: 'pointer', backdropFilter: 'blur(10px)',
-      }}>← Back</button>
+      {/* Back Button (Subtle, to not distract from the card) */}
+      <button onClick={onPrev} style={{ 
+        position: 'absolute', bottom: 30, left: 40, zIndex: 10,
+        background: 'rgba(255, 255, 255, 0.15)', border: '1px solid rgba(255, 255, 255, 0.2)',
+        padding: '10px 24px', borderRadius: 20, color: '#e0d0f0',
+        fontWeight: 700, cursor: 'pointer', transition: 'all 0.2s',
+        fontFamily: 'Nunito, sans-serif', backdropFilter: 'blur(10px)'
+      }}
+      onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(255, 255, 255, 0.25)' }}
+      onMouseLeave={(e) => { e.currentTarget.style.background = 'rgba(255, 255, 255, 0.15)' }}
+      >
+        ← Back
+      </button>
+
+      <style>{`
+        @keyframes twinkle {
+          0% { transform: scale(1); opacity: 0.2; }
+          100% { transform: scale(1.3); opacity: 1; }
+        }
+      `}</style>
     </div>
   )
 }
