@@ -65,6 +65,15 @@ html, body {
   box-shadow: none;
 }
 
+/* Note Action Button wrapper */
+.note-action-btn-wrapper {
+  position: absolute;
+  bottom: -25px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 50;
+}
+
 /* Fonts */
 .font-caveat { font-family: 'Caveat', cursive; }
 .font-dm { font-family: 'DM Sans', sans-serif; }
@@ -193,6 +202,17 @@ html, body {
   }
   .mobile-close-btn {
     display: flex !important;
+  }
+  .note-action-btn-wrapper {
+    position: relative !important;
+    bottom: auto !important;
+    left: auto !important;
+    transform: none !important;
+    margin-top: 35px !important;
+    margin-bottom: 10px !important;
+    display: flex !important;
+    justify-content: center !important;
+    z-index: 50 !important;
   }
 
   /* Room Message Boxes centering */

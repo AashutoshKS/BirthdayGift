@@ -388,7 +388,7 @@ export default function LayersPage({ onNext, onPrev, playSFX }: Props) {
             </div>
 
             {/* Action Button at bottom center */}
-            <div style={{ position: 'absolute', bottom: -25, left: '50%', transform: 'translateX(-50%)' }}>
+            <div className="note-action-btn-wrapper">
               <button 
                 onClick={handleNextLayer}
                 style={{ 
@@ -407,12 +407,12 @@ export default function LayersPage({ onNext, onPrev, playSFX }: Props) {
                   transition: 'transform 0.2s, background 0.2s, boxShadow 0.2s'
                 }}
                 onMouseEnter={(e) => { 
-                  e.currentTarget.style.transform = 'translateX(-50%) scale(1.08) translateY(-4px)'; 
+                  e.currentTarget.style.transform = 'scale(1.08) translateY(-4px)'; 
                   e.currentTarget.style.background = '#a870ea';
                   e.currentTarget.style.boxShadow = '0 12px 28px rgba(184, 134, 238, 0.6)';
                 }}
                 onMouseLeave={(e) => { 
-                  e.currentTarget.style.transform = 'translateX(-50%) scale(1) translateY(0)'; 
+                  e.currentTarget.style.transform = 'scale(1) translateY(0)'; 
                   e.currentTarget.style.background = '#b886ee';
                   e.currentTarget.style.boxShadow = '0 8px 24px rgba(184, 134, 238, 0.5)';
                 }}
