@@ -13,6 +13,7 @@ export default function LandingPage({ onNext }: Props) {
   const [showBillMessage, setShowBillMessage] = useState(false)
   const [bubble, setBubble] = useState<{ text: string; x: number; y: number } | null>(null)
   const [mounted, setMounted] = useState(false)
+  const [celebrationConfetti, setCelebrationConfetti] = useState<{ id: number; left: string; delay: string; duration: string; size: number; color: string; rotation: string }[]>([])
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -35,6 +36,12 @@ export default function LandingPage({ onNext }: Props) {
     const x = e.clientX - (rect?.left ?? 0)
     const y = e.clientY - (rect?.top ?? 0)
     setBubble({ text, x, y })
+
+    // Bouncy pop animation on click
+    gsap.fromTo(e.currentTarget,
+      { scale: 0.95 },
+      { scale: 1.2, duration: 0.15, yoyo: true, repeat: 1, ease: 'back.out(2)' }
+    )
   }
 
   useEffect(() => {
@@ -73,6 +80,24 @@ export default function LandingPage({ onNext }: Props) {
       clearTimeout(timer2)
     }
   }, [lightsOn, isHoveringLights, showBillMessage])
+
+  useEffect(() => {
+    if (lightsOn) {
+      const colors = ['#ffd1dc', '#ff99c8', '#fcf6ba', '#d6e2e9', '#c8aee8', '#a2d2ff', '#ffafcc']
+      const newConfetti = Array.from({ length: 45 }).map((_, i) => ({
+        id: Date.now() + i,
+        left: `${Math.random() * 100}%`,
+        delay: `${Math.random() * 2.5}s`,
+        duration: `${4 + Math.random() * 4}s`,
+        size: 8 + Math.random() * 16,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rotation: `${Math.random() * 360}deg`
+      }))
+      setCelebrationConfetti(newConfetti)
+    } else {
+      setCelebrationConfetti([])
+    }
+  }, [lightsOn])
 
   useEffect(() => {
     // GSAP Magic Floating Animations
@@ -118,10 +143,51 @@ export default function LandingPage({ onNext }: Props) {
         </div>
       )}
 
+      {/* Celebration Confetti */}
+      {mounted && lightsOn && (
+        <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', overflow: 'hidden', zIndex: 18 }}>
+          {celebrationConfetti.map((c) => (
+            <div
+              key={c.id}
+              style={{
+                position: 'absolute',
+                top: -30,
+                left: c.left,
+                width: c.size,
+                height: c.size,
+                background: c.color,
+                borderRadius: c.id % 3 === 0 ? '50%' : c.id % 3 === 1 ? '4px' : '0 100% 100% 100%',
+                opacity: 0.75,
+                transform: `rotate(${c.rotation})`,
+                animation: `fallAndSpin ${c.duration} linear infinite`,
+                animationDelay: c.delay,
+              }}
+            />
+          ))}
+        </div>
+      )}
+
       <style>{`
         @keyframes floatParticle {
           0% { transform: translateY(0) rotate(0deg) scale(1); }
           100% { transform: translateY(-40px) rotate(20deg) scale(1.1); }
+        }
+        @keyframes fallAndSpin {
+          0% {
+            transform: translateY(-20px) rotate(0deg) translateX(0px);
+            opacity: 1;
+          }
+          50% {
+            transform: translateY(50vh) rotate(360deg) translateX(25px);
+            opacity: 0.9;
+          }
+          100% {
+            transform: translateY(105vh) rotate(720deg) translateX(-25px);
+            opacity: 0;
+          }
+        @keyframes glow {
+          0%, 100% { filter: drop-shadow(0 0 5px rgba(253, 224, 71, 0.45)) brightness(1); }
+          50% { filter: drop-shadow(0 0 14px rgba(253, 224, 71, 0.95)) brightness(1.3); }
         }
       `}</style>
 
@@ -260,9 +326,10 @@ export default function LandingPage({ onNext }: Props) {
           25%      { transform: scaleX(1.15) scaleY(0.9) translateY(1px); }
           75%      { transform: scaleX(0.85) scaleY(1.1) translateY(-1px); }
         }
-        @keyframes sparkle {
-          0%,100% { opacity:0; transform:scale(0) rotate(0deg); }
-          50%      { opacity:1; transform:scale(1) rotate(180deg); }
+        @keyframes steam {
+          0% { transform: translateY(0) scaleX(1); opacity: 0.2; }
+          50% { transform: translateY(-8px) scaleX(1.3) translateX(-2px); opacity: 0.8; }
+          100% { transform: translateY(-18px) scaleX(0.7) translateX(2px); opacity: 0; }
         }
       `}</style>
 
@@ -361,7 +428,7 @@ export default function LandingPage({ onNext }: Props) {
   {/* Flowers Pot */}
   <svg
     className="floating-item"
-    onClick={(e) => triggerBubble("sooocha ki tumko flowers pasand honge too y elo virtual phoolll... mhm! 🌸", e)}
+    onClick={(e) => triggerBubble("sooocha ki tumko flowers pasand honge too ye lo virtual phoolll... mhm! 🌸", e)}
     style={{
       position: 'absolute', bottom: '25%', left: '16%', width: 'clamp(75px,8vw,110px)', zIndex: 20,
       cursor: 'pointer', transition: 'all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)'

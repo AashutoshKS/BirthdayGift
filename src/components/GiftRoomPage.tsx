@@ -58,34 +58,52 @@ function Window3D({ isOpened, isActive, onClick }: any) {
   )
 }
 
-function TeddyBear3D({ isOpened, isActive, onClick }: any) {
-  const { scale } = useSpring({
-    scale: isOpened ? 0.85 : 0.75,
-    config: { tension: 300, friction: 10 }
+function TeddyBear3D({ isFallen, isOpened, isActive, onClick }: any) {
+  const { posY, rotZ, scale } = useSpring({
+    posY:  isFallen ? -0.55 : 0.05,
+    rotZ:  isFallen ? -Math.PI / 2 : 0,
+    scale: isOpened ? 0.88 : 0.75,
+    config: isFallen
+      ? { tension: 140, friction: 18 }   // heavy thud physics
+      : { tension: 300, friction: 10 }
   })
 
   return (
-    <animated.group position={[-2.8, 0.05, 1.2]} rotation={[0, Math.PI / 4, 0]} scale={scale as any} onClick={(e) => { e.stopPropagation(); onClick(); }}>
+    <animated.group
+      position-x={-2.8}
+      position-y={posY as any}
+      position-z={1.2}
+      rotation-y={Math.PI / 4}
+      rotation-z={rotZ as any}
+      scale={scale as any}
+      onClick={(e: any) => { e.stopPropagation(); onClick(); }}
+    >
+      {/* Body */}
       <mesh position={[0, 0.4, 0]} castShadow receiveShadow>
         <sphereGeometry args={[0.35, 32, 32]} />
         <meshStandardMaterial color="#a67b5b" roughness={1} />
       </mesh>
+      {/* Belly */}
       <mesh position={[0, 0.4, 0.28]} castShadow>
         <sphereGeometry args={[0.25, 32, 32]} />
         <meshStandardMaterial color="#d4a373" roughness={1} />
       </mesh>
+      {/* Head */}
       <mesh position={[0, 0.85, 0]} castShadow receiveShadow>
         <sphereGeometry args={[0.3, 32, 32]} />
         <meshStandardMaterial color="#a67b5b" roughness={1} />
       </mesh>
+      {/* Snout */}
       <mesh position={[0, 0.8, 0.25]} castShadow>
         <sphereGeometry args={[0.12, 32, 32]} />
         <meshStandardMaterial color="#d4a373" roughness={1} />
       </mesh>
+      {/* Nose */}
       <mesh position={[0, 0.85, 0.35]} castShadow>
         <sphereGeometry args={[0.04, 16, 16]} />
         <meshStandardMaterial color="#2d2d2d" roughness={0.5} />
       </mesh>
+      {/* Eyes */}
       <mesh position={[-0.12, 0.95, 0.24]} castShadow>
         <sphereGeometry args={[0.03, 16, 16]} />
         <meshStandardMaterial color="#1a1a1a" roughness={0.2} />
@@ -94,6 +112,7 @@ function TeddyBear3D({ isOpened, isActive, onClick }: any) {
         <sphereGeometry args={[0.03, 16, 16]} />
         <meshStandardMaterial color="#1a1a1a" roughness={0.2} />
       </mesh>
+      {/* Ears */}
       <mesh position={[-0.22, 1.1, 0]} castShadow>
         <sphereGeometry args={[0.12, 32, 32]} />
         <meshStandardMaterial color="#a67b5b" roughness={1} />
@@ -102,6 +121,7 @@ function TeddyBear3D({ isOpened, isActive, onClick }: any) {
         <sphereGeometry args={[0.12, 32, 32]} />
         <meshStandardMaterial color="#a67b5b" roughness={1} />
       </mesh>
+      {/* Arms */}
       <mesh position={[-0.4, 0.5, 0.1]} rotation={[0, 0, Math.PI / 4]} castShadow>
         <capsuleGeometry args={[0.1, 0.25, 16, 16]} />
         <meshStandardMaterial color="#a67b5b" roughness={1} />
@@ -110,6 +130,7 @@ function TeddyBear3D({ isOpened, isActive, onClick }: any) {
         <capsuleGeometry args={[0.1, 0.25, 16, 16]} />
         <meshStandardMaterial color="#a67b5b" roughness={1} />
       </mesh>
+      {/* Legs */}
       <mesh position={[-0.2, 0.15, 0.25]} rotation={[Math.PI / 2, 0, Math.PI / 8]} castShadow>
         <capsuleGeometry args={[0.12, 0.3, 16, 16]} />
         <meshStandardMaterial color="#a67b5b" roughness={1} />
@@ -122,6 +143,7 @@ function TeddyBear3D({ isOpened, isActive, onClick }: any) {
     </animated.group>
   )
 }
+
 
 // 3D Hotspot Component
 function Hotspot3D({ position, emoji, isOpened, isActive, onClick }: any) {
@@ -433,6 +455,31 @@ export default function GiftRoomPage({ onNext, onPrev }: Props) {
   const [giftOpen, setGiftOpen] = useState(false)
   const [windowOpen, setWindowOpen] = useState(false)
   const [teddyHug, setTeddyHug] = useState(false)
+  const [teddyFallen, setTeddyFallen] = useState(false)
+
+  // Colorful click burst particles
+  const [bursts, setBursts] = useState<{id: number; startX: number; startY: number; endX: number; endY: number; color: string; size: number}[]>([])
+  const burstColors = ['#ff6b9d', '#ffd93d', '#6bcb77', '#4d96ff', '#ff6b6b', '#c77dff', '#ff9f1c']
+
+  const spawnBurst = (e: React.MouseEvent) => {
+    const newBursts = Array.from({ length: 12 }, (_, i) => {
+      const angle = (i / 12) * Math.PI * 2
+      const distance = 40 + Math.random() * 60
+      return {
+        id: Date.now() + i,
+        startX: e.clientX,
+        startY: e.clientY,
+        endX: e.clientX + Math.cos(angle) * distance,
+        endY: e.clientY + Math.sin(angle) * distance,
+        color: burstColors[Math.floor(Math.random() * burstColors.length)],
+        size: 6 + Math.random() * 8
+      }
+    })
+    setBursts(prev => [...prev, ...newBursts])
+    setTimeout(() => {
+      setBursts(prev => prev.filter(b => !newBursts.find(n => n.id === b.id)))
+    }, 850)
+  }
 
   useEffect(() => { setMounted(true) }, [])
 
@@ -451,7 +498,7 @@ export default function GiftRoomPage({ onNext, onPrev }: Props) {
     if (id === 3) setBookFallen(!bookFallen)
     if (id === 4) setGiftOpen(!giftOpen)
     if (id === 5) setWindowOpen(!windowOpen)
-    if (id === 6) setTeddyHug(!teddyHug)
+    if (id === 6) { setTeddyHug(!teddyHug); setTeddyFallen(true) }
   }
 
   const items = [
@@ -470,7 +517,41 @@ export default function GiftRoomPage({ onNext, onPrev }: Props) {
     <div className="card" style={{ 
       position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh',
       background: '#2a2220', overflow: 'hidden'
-    }}>
+    }} onClick={spawnBurst}>
+      {/* Colorful CSS ambient particles */}
+      {Array.from({ length: 20 }).map((_, i) => (
+        <div key={i} style={{
+          position: 'absolute',
+          left: `${(i * 17.3 + 5) % 95}%`,
+          top: `${(i * 13.7 + 5) % 90}%`,
+          width: i % 3 === 0 ? 6 : 4,
+          height: i % 3 === 0 ? 6 : 4,
+          borderRadius: '50%',
+          background: burstColors[i % burstColors.length],
+          opacity: 0.18 + (i % 5) * 0.06,
+          animation: `ambientFloat ${3 + (i % 4)}s ${(i % 5) * 0.6}s ease-in-out infinite alternate`,
+          pointerEvents: 'none',
+          zIndex: 1
+        }} />
+      ))}
+
+      {/* Click burst particles */}
+      {bursts.map(b => (
+        <div key={b.id} style={{
+          position: 'fixed',
+          left: b.startX,
+          top: b.startY,
+          width: b.size,
+          height: b.size,
+          borderRadius: '50%',
+          background: b.color,
+          pointerEvents: 'none',
+          zIndex: 999,
+          '--tx': `${b.endX - b.startX}px`,
+          '--ty': `${b.endY - b.startY}px`,
+          animation: 'burstParticle 0.8s cubic-bezier(0.1, 0.8, 0.3, 1) forwards'
+        } as any} />
+      ))}
       {mounted && (
         <Canvas shadows camera={{ position: [0, 2.8, 6.5], fov: 48 }}>
           <Environment preset="city" />
@@ -480,7 +561,7 @@ export default function GiftRoomPage({ onNext, onPrev }: Props) {
           <RoomArchitecture />
           
           <Window3D isOpened={windowOpen} onClick={() => toggle(5)} isOpenedState={opened.has(5)} isActive={active === 5} />
-          <TeddyBear3D isOpened={teddyHug} onClick={() => toggle(6)} isOpenedState={opened.has(6)} isActive={active === 6} />
+          <TeddyBear3D isFallen={teddyFallen} isOpened={teddyHug} onClick={() => toggle(6)} isActive={active === 6} />
           
           <Table3D position={[-1.8, 0, -1.4]}>
             <Lamp3D isOn={lampOn} onClick={() => toggle(1)} isOpened={opened.has(1)} isActive={active === 1} />
@@ -531,6 +612,16 @@ export default function GiftRoomPage({ onNext, onPrev }: Props) {
         border: 'none', padding: '10px 24px', borderRadius: 20, cursor: 'pointer',
         fontWeight: 700, color: '#666', fontFamily: 'Nunito', zIndex: 10
       }}>← Back</button>
+      <style>{`
+        @keyframes ambientFloat {
+          0% { transform: translateY(0) scale(1); opacity: 0.15; }
+          100% { transform: translateY(-20px) scale(1.15); opacity: 0.35; }
+        }
+        @keyframes burstParticle {
+          0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+          100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+        }
+      `}</style>
     </div>
   )
 }
