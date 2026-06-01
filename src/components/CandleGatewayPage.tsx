@@ -27,6 +27,14 @@ export default function CandleGatewayPage({ onUnlock, playMusic }: GatewayProps)
   const [isTenSecLeft, setIsTenSecLeft] = useState(false)
   const [isFinished, setIsFinished] = useState(false)
   const heartbeatAudioRef = useRef<HTMLAudioElement | null>(null)
+  const [qrUrl, setQrUrl] = useState('')
+  const [showQrModal, setShowQrModal] = useState(false)
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setQrUrl(window.location.href)
+    }
+  }, [])
 
   const textRef = useRef<HTMLParagraphElement>(null)
   const pageRef = useRef<HTMLDivElement>(null)
@@ -369,10 +377,11 @@ export default function CandleGatewayPage({ onUnlock, playMusic }: GatewayProps)
             {MESSAGES[msgIndex]}
           </p>
 
-          {/* Locked Access trigger - below rotating message */}
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          {/* Locked Access & QR Code trigger - below rotating message */}
+          <div style={{ display: 'flex', gap: '20px', alignItems: 'center', justifyContent: 'center' }}>
             <button 
               onClick={handleLockClick}
+              title="Secret Early Access"
               style={{
                 background: 'rgba(253, 211, 77, 0.1)',
                 border: '1.5px solid rgba(253, 211, 77, 0.4)',
@@ -398,6 +407,37 @@ export default function CandleGatewayPage({ onUnlock, playMusic }: GatewayProps)
             >
               🔒
             </button>
+
+            {qrUrl && (
+              <button 
+                onClick={() => setShowQrModal(true)}
+                title="Scan QR Code to open on mobile"
+                style={{
+                  background: 'rgba(253, 211, 77, 0.1)',
+                  border: '1.5px solid rgba(253, 211, 77, 0.4)',
+                  width: 52,
+                  height: 52,
+                  borderRadius: '50%',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                  fontSize: 22,
+                  color: '#fcd34d',
+                  transition: 'transform 0.2s, box-shadow 0.2s'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.transform = 'scale(1.1)'
+                  e.currentTarget.style.boxShadow = '0 0 15px rgba(253, 211, 77, 0.3)'
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.transform = 'scale(1)'
+                  e.currentTarget.style.boxShadow = 'none'
+                }}
+              >
+                📱
+              </button>
+            )}
           </div>
         </div>
       )}
@@ -584,6 +624,80 @@ export default function CandleGatewayPage({ onUnlock, playMusic }: GatewayProps)
           </div>
         </div>
       )}
+      {/* QR Code Popover Modal */}
+      {showQrModal && (
+        <div 
+          style={{
+            position: 'absolute',
+            inset: 0,
+            background: 'rgba(10, 5, 22, 0.85)',
+            backdropFilter: 'blur(12px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            zIndex: 100
+          }}
+          onClick={() => setShowQrModal(false)}
+        >
+          <div 
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              background: 'linear-gradient(135deg, #1f132e 0%, #11091b 100%)',
+              border: '1px solid rgba(253, 211, 77, 0.3)',
+              borderRadius: 24,
+              padding: '40px 32px',
+              width: '90vw',
+              maxWidth: 380,
+              textAlign: 'center',
+              boxShadow: '0 20px 50px rgba(0, 0, 0, 0.6)'
+            }}
+          >
+            <div style={{ fontSize: 44, marginBottom: 12 }}>📱✨</div>
+            <h3 style={{ fontFamily: 'Caveat, cursive', fontSize: 32, color: '#fcd34d', margin: '0 0 12px 0' }}>
+              Scan QR Code
+            </h3>
+            <p style={{ fontSize: 14, color: 'rgba(255, 255, 255, 0.7)', lineHeight: 1.5, margin: '0 0 24px 0' }}>
+              Scan this QR code to open the website directly on your mobile device:
+            </p>
+
+            <div style={{
+              background: '#1f0b30',
+              padding: 16,
+              borderRadius: 16,
+              display: 'inline-block',
+              border: '1.5px solid rgba(253, 211, 77, 0.2)',
+              marginBottom: 24
+            }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img 
+                src={`https://api.qrserver.com/v1/create-qr-code/?data=${encodeURIComponent(qrUrl)}&format=svg&qzone=1&color=fcd34d&bgcolor=1f0b30`} 
+                alt="QR Code to website URL"
+                style={{ width: 180, height: 180, display: 'block' }}
+              />
+            </div>
+
+            <div>
+              <button 
+                onClick={() => setShowQrModal(false)}
+                style={{
+                  width: '100%',
+                  background: 'linear-gradient(135deg, #fcd34d, #d97706)',
+                  border: 'none',
+                  color: '#11091b',
+                  borderRadius: 12,
+                  padding: '12px 0',
+                  fontWeight: 800,
+                  cursor: 'pointer',
+                  boxShadow: '0 4px 15px rgba(253, 211, 77, 0.3)'
+                }}
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Falling Emojis Background */}
       {fallingEmojis.map((e) => (
         <div 
