@@ -458,7 +458,7 @@ export default function CandleGatewayPage({ onUnlock, playMusic }: GatewayProps)
             display: 'inline-block',
             maxWidth: '90vw'
           }}>
-            ⚠️ u better run unveil this on your laptop huh!!
+            ⚠️ u better unveil this on your laptop huh!!
           </div>
         </div>
       )}
