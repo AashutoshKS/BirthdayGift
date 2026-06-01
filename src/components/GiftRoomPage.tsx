@@ -283,51 +283,71 @@ function Lamp3D({ isOn, onClick, isOpened, isActive }: any) {
 
 function Bookshelf3D({ isBookFallen, onClick, isOpened, isActive }: any) {
   const { position: bookPos, rotation: bookRot } = useSpring({
-    // Start perfectly on the shelf plank (y=1.225, z=-1.65), fall straight down to the floor in front of the shelf (y=0.11)
-    position: isBookFallen ? [1.8, 0.11, -0.5] : [1.8, 1.225, -1.65],
+    // Start resting on the middle shelf plank (Y=0.85). Fall flat onto the floor (Y=0.04).
+    position: isBookFallen ? [1.8, 0.04, -0.5] : [1.8, 0.85, -1.8],
     rotation: isBookFallen ? [-Math.PI / 2, 0, 0] : [0, 0, 0],
     config: { tension: 170, friction: 26 }
   })
 
   return (
     <group>
+      {/* Hollow Open Bookshelf */}
       <group position={[1.8, 0.6, -1.8]}>
-        <mesh position={[0, 0, 0]} castShadow receiveShadow>
-          <boxGeometry args={[1.5, 1.2, 0.4]} />
-          <meshStandardMaterial color="#7a5c40" />
-        </mesh>
-        <mesh position={[0, 0, 0.21]}>
-          <boxGeometry args={[1.4, 1.1, 0.1]} />
+        {/* Backboard */}
+        <mesh position={[0, 0, -0.15]} castShadow receiveShadow>
+          <boxGeometry args={[1.5, 1.2, 0.05]} />
           <meshStandardMaterial color="#5a422d" />
         </mesh>
-        <mesh position={[0, 0, 0.15]} castShadow>
+        {/* Left wall */}
+        <mesh position={[-0.725, 0, 0]} castShadow receiveShadow>
+          <boxGeometry args={[0.05, 1.2, 0.3]} />
+          <meshStandardMaterial color="#7a5c40" />
+        </mesh>
+        {/* Right wall */}
+        <mesh position={[0.725, 0, 0]} castShadow receiveShadow>
+          <boxGeometry args={[0.05, 1.2, 0.3]} />
+          <meshStandardMaterial color="#7a5c40" />
+        </mesh>
+        {/* Bottom shelf */}
+        <mesh position={[0, -0.575, 0]} castShadow receiveShadow>
+          <boxGeometry args={[1.4, 0.05, 0.3]} />
+          <meshStandardMaterial color="#7a5c40" />
+        </mesh>
+        {/* Middle shelf */}
+        <mesh position={[0, 0, 0]} castShadow receiveShadow>
+          <boxGeometry args={[1.4, 0.05, 0.3]} />
+          <meshStandardMaterial color="#7a5c40" />
+        </mesh>
+        {/* Top shelf */}
+        <mesh position={[0, 0.575, 0]} castShadow receiveShadow>
           <boxGeometry args={[1.4, 0.05, 0.3]} />
           <meshStandardMaterial color="#7a5c40" />
         </mesh>
       </group>
 
       <animated.group position={bookPos as any} rotation={bookRot as any} onClick={(e) => { e.stopPropagation(); onClick(); }}>
-        {/* Book Cover */}
+        {/* Book Cover (Scaled Down Further to fit shelf) */}
         <mesh castShadow receiveShadow>
-          <boxGeometry args={[0.8, 1.2, 0.2]} />
+          <boxGeometry args={[0.3, 0.45, 0.08]} />
           <meshStandardMaterial color="#2c4c5e" roughness={0.7} />
         </mesh>
         {/* Book Pages */}
-        <mesh position={[0.03, 0, 0]} castShadow>
-          <boxGeometry args={[0.75, 1.15, 0.18]} />
+        <mesh position={[0.015, 0, 0]} castShadow>
+          <boxGeometry args={[0.28, 0.43, 0.07]} />
           <meshStandardMaterial color="#fdf8f0" roughness={1} />
         </mesh>
         {/* Spine Detail */}
-        <mesh position={[-0.39, 0, 0]} castShadow>
-          <boxGeometry args={[0.04, 1.22, 0.22]} />
+        <mesh position={[-0.145, 0, 0]} castShadow>
+          <boxGeometry args={[0.015, 0.46, 0.09]} />
           <meshStandardMaterial color="#1a2d38" roughness={0.8} />
         </mesh>
-        <Html position={[0, 0, 0.11]} transform center>
-          <div style={{ color: '#e8d5b5', fontFamily: 'Georgia, serif', fontSize: 10, fontWeight: 700, textShadow: '0px 1px 2px rgba(0,0,0,0.6)' }}>
-            Our<br/>Story
+        {/* Text on Cover */}
+        <Html position={[0, 0, 0.045]} transform center>
+          <div style={{ color: '#e8d5b5', fontFamily: 'Georgia, serif', fontSize: 6, fontWeight: 700, textShadow: '0px 1px 2px rgba(0,0,0,0.6)' }}>
+            Book
           </div>
         </Html>
-        <Hotspot3D position={[0, 0.7, 0]} emoji="📖" isOpened={isOpened} isActive={isActive} onClick={onClick} />
+        <Hotspot3D position={[0, 0.4, 0]} emoji="📖" isOpened={isOpened} isActive={isActive} onClick={onClick} />
       </animated.group>
     </group>
   )
@@ -433,7 +453,7 @@ export default function GiftRoomPage({ onNext, onPrev }: Props) {
     { id: 1, title: 'The Warm Lamp', desc: 'Illuminating all those late night talks.' },
     { id: 2, title: 'The Shared Screen', desc: 'Hours of movies and laughter across the miles.' },
     { id: 3, title: 'Our Storybook', desc: 'Every chapter with you is my favourite.' },
-    { id: 4, title: 'A Hidden Surprise', desc: 'A special treasure waiting to be discovered!' },
+    { id: 4, title: 'A Hidden Surprise', desc: 'this is a surprise memsaab! you gotta wait.. we will decide together.. hahahah!' },
     { id: 5, title: 'A Breath of Air', desc: 'A window to all the beautiful days ahead.' },
     { id: 6, title: 'Mr. Bear', desc: 'A warm hug whenever you need one.' }
   ]
@@ -473,7 +493,7 @@ export default function GiftRoomPage({ onNext, onPrev }: Props) {
       {/* Minimal Overlay UI */}
       <div style={{ position: 'absolute', top: 30, left: 0, right: 0, textAlign: 'center', pointerEvents: 'none' }}>
         <h2 style={{ fontFamily: 'Caveat', fontSize: 42, color: '#4a3a30' }}>Explore The Room</h2>
-        <p style={{ color: '#6a5a50', fontSize: 16 }}>{opened.size} / 6 memories found</p>
+        <p style={{ color: '#6a5a50', fontSize: 16 }}>{opened.size} / 6 spots found</p>
       </div>
 
       {activeItem && (
