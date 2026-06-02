@@ -159,6 +159,13 @@ export default function LayersPage({ onNext, onPrev, playSFX }: Props) {
         playWow()
       }
       gsap.fromTo('.note-content', { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.6, ease: 'back.out(1.5)' })
+      
+      setTimeout(() => {
+        const noteContainer = document.querySelector('.note-container');
+        if (noteContainer) {
+          noteContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 100);
     }
   }
 

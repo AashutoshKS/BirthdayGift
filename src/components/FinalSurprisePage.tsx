@@ -30,7 +30,7 @@ const CloudFluff = ({ bottom, left, right, size, opacity = 1, delay = 0 }: any) 
   )
 }
 
-export default function FinalSurprisePage({ onNext, onPrev, playSFX }: Props) {
+export default function FinalSurprisePage({ onNext, onPrev, playSFX, toggleMusic, isPlaying }: Props) {
   const containerRef = useRef<HTMLDivElement>(null)
   const cardRef = useRef<HTMLDivElement>(null)
   const lightsRef = useRef<SVGSVGElement>(null)
@@ -42,6 +42,9 @@ export default function FinalSurprisePage({ onNext, onPrev, playSFX }: Props) {
   const handleSurpriseClick = () => {
     setShowModal(true)
     playSFX('https://api.memes.co.in/media/memesvideo/sound/e00b8489-0775-4c03-98f4-39cf857f1088%20%282%29.mp3')
+    if (isPlaying && toggleMusic) {
+      toggleMusic()
+    }
     setTimeout(() => {
       if (!modalRef.current) return
       gsap.fromTo(modalRef.current,

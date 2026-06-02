@@ -739,7 +739,7 @@ export default function GiftRoomPage({ onNext, onPrev, playSFX, toggleMusic, isP
       )}
 
       {allFound && (
-        <div style={{ position: 'absolute', bottom: 40, left: 0, right: 0, display: 'flex', justifyContent: 'center', zIndex: 10 }}>
+        <div style={{ position: 'absolute', bottom: 80, left: 0, right: 0, display: 'flex', justifyContent: 'center', zIndex: 10 }}>
           <button onClick={onNext} style={{
             background: 'linear-gradient(135deg, #f4c0d8, #e880a8)',
             color: 'white', border: 'none', padding: '16px 40px',
@@ -752,7 +752,7 @@ export default function GiftRoomPage({ onNext, onPrev, playSFX, toggleMusic, isP
       )}
 
       <button onClick={onPrev} style={{
-        position: 'absolute', bottom: 30, left: 40, background: 'rgba(255,255,255,0.7)',
+        position: 'absolute', bottom: 20, left: 40, background: 'rgba(255,255,255,0.7)',
         border: 'none', padding: '10px 24px', borderRadius: 20, cursor: 'pointer',
         fontWeight: 700, color: '#666', fontFamily: 'Nunito', zIndex: 10
       }}>← Back</button>
