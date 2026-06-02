@@ -190,15 +190,26 @@ html, body {
     margin: 0 !important;
     padding: 20px !important;
   }
+  .note-container:not(.mobile-open) {
+    display: none !important;
+  }
   .note-container.mobile-open > div {
     width: 90vw !important;
     max-width: 320px !important;
     min-height: auto !important;
     height: auto !important;
     max-height: 80vh !important;
-    overflow-y: auto !important;
-    padding: 50px 20px 60px 40px !important;
+    overflow-y: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+    padding: 50px 20px 20px 40px !important;
     border-radius: 16px !important;
+  }
+  .note-container.mobile-open .note-content {
+    overflow-y: auto !important;
+    flex-shrink: 1 !important;
+    min-height: 0 !important;
+    padding-right: 10px !important;
   }
   .mobile-close-btn {
     display: flex !important;
@@ -208,11 +219,12 @@ html, body {
     bottom: auto !important;
     left: auto !important;
     transform: none !important;
-    margin-top: 35px !important;
+    margin-top: 20px !important;
     margin-bottom: 10px !important;
     display: flex !important;
     justify-content: center !important;
     z-index: 50 !important;
+    flex-shrink: 0 !important;
   }
 
   /* Room Message Boxes centering */

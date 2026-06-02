@@ -426,7 +426,7 @@ export default function LayersPage({ onNext, onPrev, playSFX }: Props) {
 
       {/* Back */}
       <button className="btn-purple" onClick={onPrev}
-        style={{ position: 'absolute', bottom: 30, left: 50, fontSize: 16, padding: '12px 28px', background: 'rgba(255,255,255,0.7)', color: '#554865', borderRadius: 25, fontWeight: 600, border: 'none', cursor: 'pointer', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
+        style={{ position: 'fixed', bottom: 20, left: 20, fontSize: 16, padding: '12px 28px', background: 'rgba(255,255,255,0.7)', color: '#554865', borderRadius: 25, fontWeight: 600, border: 'none', cursor: 'pointer', boxShadow: '0 4px 12px rgba(0,0,0,0.05)', zIndex: 50 }}>
         ← Back
       </button>
 

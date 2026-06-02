@@ -192,47 +192,45 @@ export default function Home() {
       {pages[currentPage]}
 
       {/* Floating Music Toggle Button */}
-      {currentPage > 0 && (
-        <button 
-          onClick={toggleMusic}
-          style={{
-            position: 'fixed',
-            top: '20px',
-            right: '20px',
-            zIndex: 99999,
-            background: isPlaying ? 'rgba(255, 123, 147, 0.25)' : 'rgba(255, 255, 255, 0.25)',
-            backdropFilter: 'blur(10px)',
-            WebkitBackdropFilter: 'blur(10px)',
-            border: isPlaying ? '1px solid rgba(255, 123, 147, 0.4)' : '1px solid rgba(255, 255, 255, 0.4)',
-            borderRadius: '50%',
-            width: '50px',
-            height: '50px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            cursor: 'pointer',
-            boxShadow: '0 8px 32px rgba(0, 0, 0, 0.15)',
-            transition: 'all 0.3s ease',
-            outline: 'none'
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.transform = 'scale(1.1)'
-            e.currentTarget.style.background = isPlaying ? 'rgba(255, 123, 147, 0.4)' : 'rgba(255, 255, 255, 0.4)'
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.transform = 'scale(1)'
-            e.currentTarget.style.background = isPlaying ? 'rgba(255, 123, 147, 0.25)' : 'rgba(255, 255, 255, 0.25)'
-          }}
-        >
-          <span style={{ 
-            fontSize: '24px',
-            animation: isPlaying ? 'musicRotate 4s linear infinite' : 'none',
-            display: 'inline-block'
-          }}>
-            {isPlaying ? '🎵' : '🔇'}
-          </span>
-        </button>
-      )}
+      <button 
+        onClick={toggleMusic}
+        style={{
+          position: 'fixed',
+          top: '20px',
+          right: '20px',
+          zIndex: 99999,
+          background: isPlaying ? 'rgba(255, 123, 147, 0.25)' : 'rgba(255, 255, 255, 0.25)',
+          backdropFilter: 'blur(10px)',
+          WebkitBackdropFilter: 'blur(10px)',
+          border: isPlaying ? '1px solid rgba(255, 123, 147, 0.4)' : '1px solid rgba(255, 255, 255, 0.4)',
+          borderRadius: '50%',
+          width: '50px',
+          height: '50px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          cursor: 'pointer',
+          boxShadow: '0 8px 32px rgba(0, 0, 0, 0.15)',
+          transition: 'all 0.3s ease',
+          outline: 'none'
+        }}
+        onMouseEnter={(e) => {
+          e.currentTarget.style.transform = 'scale(1.1)'
+          e.currentTarget.style.background = isPlaying ? 'rgba(255, 123, 147, 0.4)' : 'rgba(255, 255, 255, 0.4)'
+        }}
+        onMouseLeave={(e) => {
+          e.currentTarget.style.transform = 'scale(1)'
+          e.currentTarget.style.background = isPlaying ? 'rgba(255, 123, 147, 0.25)' : 'rgba(255, 255, 255, 0.25)'
+        }}
+      >
+        <span style={{ 
+          fontSize: '24px',
+          animation: isPlaying ? 'musicRotate 4s linear infinite' : 'none',
+          display: 'inline-block'
+        }}>
+          {isPlaying ? '🎵' : '🔇'}
+        </span>
+      </button>
 
       <style>{`
         @keyframes musicRotate {
