@@ -33,32 +33,8 @@ const layers = [
     label: '2',
     layerName: 'Layer 2',
     color: '#ffdfb3',
-    title: 'The Beginning..',
-    message: 'I still remember the first day we had our first chat.. I was numb! I suck at talking but the way u used to respond was something which i cannot explain..not even in front of you so I am writing here.. haha',
-  },
-  {
-    id: 3,
-    label: '3',
-    layerName: 'Layer 3',
-    color: '#fff2b2',
-    title: 'Across Midway',
-    message: 'Yeah and what else... could not stop myself to come to ya after seeing uh sitting alone in the class and both of us know how much we did "jhall maarna" of college.. xD',
-  },
-  {
-    id: 4,
-    label: '4',
-    layerName: 'Layer 4',
-    color: '#c4fad1',
-    title: 'Interval',
-    message: 'Yeah like I said I suck at talking.. a few days of overthinking that went by my head and how fool of me that I did not even say hey properly after that.. PG jaake post regretss.. ehhh! I hat mehh..',
-  },
-  {
-    id: 5,
-    label: 'Final',
-    layerName: 'Final',
-    color: '#d6bbfd',
-    title: 'END is BEGINNING',
-    message: 'Tanisha you are amazing the way you talk you present yourself the way you do whatever you do is so so cool... \n\nHappy Birthday Bud!!',
+    title: 'Us Din Se, Ab Tak...',
+    message: 'I still remember the first day we met. I was nervous, awkward, and probably making no sense. Funny how that one little meeting turned into so many memories. And the best part? After all this time, were still together... and my favorite chapter is still being written ❤️'
   },
 ]
 

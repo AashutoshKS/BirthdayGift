@@ -679,7 +679,7 @@ export default function LandingPage({ onNext }: Props) {
           color: '#2a1a22', lineHeight: 1.1, margin: 0,
           textShadow: '0 4px 20px rgba(255,255,255,0.9), 0 0 40px rgba(255,255,255,1)'
         }}>
-          Happy Birthday Madam Tanisha!
+          Happy Birthday Madam Vritika!
         </h1>
       </div>
 
@@ -913,7 +913,7 @@ export default function LandingPage({ onNext }: Props) {
         whiteSpace: 'nowrap', maxWidth: '90vw'
       }}>
         <span style={{ fontSize: 20 }}>🙄</span>
-        Tanisha, you need to turn on the light ..
+        Vritika, you need to turn on the light ..
       </div>
     </div>
   )}
